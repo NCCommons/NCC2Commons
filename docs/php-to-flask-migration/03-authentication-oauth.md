@@ -180,7 +180,10 @@ Replace encrypted cookies with **Flask's signed server-side session** or a sessi
   Flask-Session with filesystem/redis backend (Toolforge: filesystem under `~/service-logs` or
   tool's data dir; Redis is **not** generally available on Toolforge k8s), or keep a
   Defuse-equivalent encrypted cookie using `cryptography.fernet` (Fernet ≈ Defuse's
-  encrypt-then-MAC design) with the key from the same INI/env secret.
+  encrypt-then-MAC design) with the key from the same INI/env secret. If the cookie route is
+  taken, additionally **bind the token to the client** (store a hash of IP/User-Agent alongside
+  and re-check on use) and shorten the lifetime — a 2-year client-held access token widens the
+  theft/abuse window considerably compared to server-side sessions.
 - CSRF: add a per-session token (Flask-WTF `CSRFProtect`) on the upload endpoint and switch it to
   POST — the one intentional behavior change recommended for security parity
   (see audit F2 mitigation).

@@ -18,7 +18,10 @@ rollback ready.
    keep the alias route permanently (cheapest) or update the registration on Meta to also allow
    `/auth/callback`.
 5. Deploy sequence (staged):
-   - `webservice stop` (PHP) → `webservice --backend=kubernetes python3.11 start --env …`
+   - **Preferred:** if a second (staging) tool account can be requested in advance, deploy the
+     Flask app there first and run the full live checklist + parallel-run diffs against the PHP
+     production tool with zero downtime; only then switch `ncc2commons.toolforge.org` over.
+   - Single-tool fallback: `webservice stop` (PHP) → `webservice --backend=kubernetes python3.11 start --env …`
    - immediate smoke: `/healthz`, `/`, `/toolinfo.json` (route or static), login round-trip with
      maintainer account, one test upload (small, freely licensed, deletable).
    - monitor `~/uwsgi-web.log`, `webservice status`, memory during a real multi-file import.

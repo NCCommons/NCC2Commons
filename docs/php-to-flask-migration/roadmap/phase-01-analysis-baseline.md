@@ -20,6 +20,9 @@
      `ncc_to_c/tests/test_text.php` or `php -r`) and store outputs in `tests/parity/golden/`.
    - Save example JSON responses of `apis/get_img_info.php` (existing / missing / redirect cases)
      and one real `action=upload` success + one `warnings` response (redacted).
+   - Record **raw HTTP fixtures** (request + response pairs) of the proxy endpoints and one real
+     Commons `meta=tokens` + `action=upload` exchange, replayable with the `responses` library in
+     phases 4-6 (recorded-fixture testing, not just hand-written mocks).
    - Screenshot/DOM snapshots of `index.php` and `up2.php` states (checking / success / error /
      warning rows).
 5. Copy the production INI **schema** (keys only, no values) into the updated
