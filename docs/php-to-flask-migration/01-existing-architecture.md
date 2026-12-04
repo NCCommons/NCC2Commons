@@ -78,10 +78,14 @@ There is **no framework and no central router**. Routing is a mix of:
    [`auth/config.php:7`](../../public_html/auth/config.php) then reads `$inifile = getenv('INIFILE')`
    and `parse_ini_file()`s it. **The active INI schema** is: `consumerKey, consumerSecret,
    tool_domain, target_domain, source_site, main_site, tool_folder, gUserAgent, cookie_key`
-   **[V config.php:24-42]**. Note the committed example
-   [`confs/OAuthConfig.ini.example`](../../confs/OAuthConfig.ini.example) uses a **different,
-   older schema** (`agent, consumerKey, consumerSecret, domain`) that matches only the legacy
-   `oauth.php` — see [Open Question Q1](14-recommendations-and-open-questions.md).
+   **[V config.php:24-42]**. The committed example
+   [`confs/OAuthConfig.ini.example`](../../confs/OAuthConfig.ini.example) has been **updated by
+   the maintainer** to this schema with real non-secret values (`main_site =
+   https://ncc2commons.toolforge.org`, `tool_domain = ncc2commons.toolforge.org`,
+   `target_domain = commons.wikimedia.org`, `source_site = nccommons.org`, `tool_folder =
+   ncc_to_c`, `gUserAgent = MediaWikiOAuthClient/1.0`) and redacted secrets — Q1 resolved, see
+   [14 §14.2](14-recommendations-and-open-questions.md). (The old example schema
+   `agent/consumerKey/consumerSecret/domain` matched only the since-deleted `oauth.php`.)
 
 ## 1.3 Include/dependency graph
 

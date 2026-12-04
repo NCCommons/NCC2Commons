@@ -103,6 +103,7 @@ carried into the Python implementation; see [07-security-audit.md](07-security-a
 | 12 | [Testing Strategy](12-testing-strategy.md) | Test architecture, categories, functional-equivalence acceptance criteria |
 | 13 | [Risk Assessment](13-risk-assessment.md) | Migration risks: impact, likelihood, mitigations |
 | 14 | [Recommendations, Open Questions & Readiness](14-recommendations-and-open-questions.md) | Technical recommendations, unknowns, final migration-readiness verdict |
+| 15 | [NEXT PLAN — Database-Backed Token Storage](15-next-plan-database-token-storage.md) | **Post-migration plan (not in phases 1-11):** `database/` package, `UserRecord`/`UserTokenRecord` models, ToolsDB backend, encrypted-token-at-rest review |
 | R | [Migration Roadmap](roadmap/README.md) | 11 phases, each in its own document with objectives, tasks, acceptance criteria |
 | — | [External second opinion](../grok-plan.md) | Independent assessment (`docs/grok-plan.md`, truncated at §14); corroborates the OAuth/upload risk ranking — its staging-tool and recorded-fixture suggestions are folded into [phase 1](roadmap/phase-01-analysis-baseline.md) and [phase 10](roadmap/phase-10-toolforge-deployment.md) |
 
@@ -121,6 +122,7 @@ carried into the Python implementation; see [07-security-audit.md](07-security-a
 | 9. Testing & security hardening | [phase-09-testing-hardening.md](roadmap/phase-09-testing-hardening.md) | Medium |
 | 10. Toolforge deployment | [phase-10-toolforge-deployment.md](roadmap/phase-10-toolforge-deployment.md) | Medium |
 | 11. Production validation & PHP retirement | [phase-11-production-validation.md](roadmap/phase-11-production-validation.md) | Medium |
+| **NEXT PLAN** (after phase 11, not part of the first migration): DB-backed user/token storage | [15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md) | Medium |
 
 ---
 

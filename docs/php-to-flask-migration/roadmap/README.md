@@ -18,6 +18,15 @@ independently validatable; the PHP app remains deployable until phase 11 sign-of
 | 10 | [Toolforge deployment](phase-10-toolforge-deployment.md) | Medium | 9 | Python webservice live (staged), smoke-tested, runbook written |
 | 11 | [Production validation & PHP retirement](phase-11-production-validation.md) | Medium | 10 | Parallel-run diff sign-off; cutover; legacy code deleted |
 
+### Next plan (after phase 11 — not part of the first migration)
+
+| Item | Document | Complexity |
+|------|----------|------------|
+| Database-backed user & token storage (`database/` package: `UserRecord`/`UserTokenRecord`, ToolsDB, encrypted tokens at rest) | [15-next-plan-database-token-storage.md](../15-next-plan-database-token-storage.md) | Medium |
+
+The phase-2 skeleton reserves the `src/main_app/database/` directory (empty package only — no
+SQLAlchemy dependency, no imports) so the next plan drops in without restructuring.
+
 ## Sequencing rationale
 
 - Phases 3→4→5→6 are strictly layered: OAuth tokens are a precondition for signed API calls;
