@@ -33,8 +33,9 @@ All new; touches nothing in `public_html/`.
 - Smoke: `/healthz` 200; unknown route → 404 handler shape.
 
 ## Risks
-- INI real schema differs from inference (Q1) → config loader must tolerate unknown keys and be
-  driven by the captured schema from phase 1.
+- ~~INI real schema differs from inference (Q1)~~ **resolved**: the example file now carries the
+  real non-secret values (schema confirmed); config loader must still tolerate unknown keys and
+  fail fast on missing secrets.
 
 ## Completion criteria
 - [ ] App boots locally and under `TestConfig`; [ ] CI green; [ ] no TODOs in config layer;

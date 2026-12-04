@@ -19,6 +19,12 @@
 7. Fix the upload `comment`: the JS currently sends the literal string `'comment'` — visible on
    every Commons upload; replace with e.g. `Imported from nccommons.org via NCC2Commons`
    (intentional deviation, needs maintainer OK).
+7a. Fix the OAuth User-Agent: production INI uses the generic `MediaWikiOAuthClient/1.0`
+   (library default) for all OAuth-signed Commons calls — non-compliant with Wikimedia's
+   User-Agent policy. Set `gUserAgent` to
+   `NCC2Commons/1.0 (https://ncc2commons.toolforge.org/; tools.NCC2Commons@toolforge.org)`
+   (the string the proxies already use). This can be fixed **in the PHP INI immediately**, no
+   migration needed.
 8. URL-encode titles in outbound nccommons requests (S16) — also a correctness fix for filenames
    with `#`/`?`.
 9. Add `/healthz` and structured logging (username, filename, result) for an audit trail the PHP
@@ -40,12 +46,12 @@ is referenced from the analysis documents.
 
 | ID | Question | Why it matters | Blocking? |
 |----|----------|----------------|-----------|
-| Q1 | Actual contents/schema of `/data/project/ncc2commons/confs/OAuthConfig_commons_new.ini` (keys only). The committed example (`agent/consumerKey/consumerSecret/domain`) matches legacy `oauth.php`, **not** `auth/config.php` (which needs `tool_domain, target_domain, source_site, main_site, tool_folder, gUserAgent, cookie_key`). What are the real values of `main_site`/`tool_folder` (affects the callback URL and the `by=url` path that looks off-by-one-segment, [05 §5.2.5](05-file-upload-workflow.md))? | Config loader fidelity; callback URL | Phase 2 (schema), else assume from code |
+| Q1 | ~~Actual contents/schema of the production INI~~ — **RESOLVED (2026-12)**: `confs/OAuthConfig.ini.example` was updated with the real non-secret values: `main_site = https://ncc2commons.toolforge.org`, `tool_domain = ncc2commons.toolforge.org`, `target_domain = commons.wikimedia.org`, `source_site = nccommons.org`, `tool_folder = ncc_to_c`, `gUserAgent = MediaWikiOAuthClient/1.0`; secrets (`consumerKey`, `consumerSecret`, `cookie_key`) remain redacted in git (verified across all history blobs). Schema now fully known for `app/config.py`. Side findings: the generic `gUserAgent` violates WMF UA policy ([04 §4.5](04-mediawiki-api-integration.md)) and the `by=url` path bug is confirmed ([05 §5.2](05-file-upload-workflow.md)). Remaining sub-question: is the *server* INI (`OAuthConfig_commons_new.ini`) identical to this example plus real secrets? | Config loader fidelity | Resolved (verify on server in phase 2) |
 | Q2 | Confirm legacy disposition: delete `oauth.php` (publicly reachable demo with a talk-page-write action!), `auth/api.php`, `ncc_to_c/up.php`? Is `oauth.php` shared copy-paste with mdwiki/nccroptool tools (its `SERVER_NAME` switch suggests yes)? | Scope; S17 | No — default: do not migrate, delete in phase 11 |
 | Q3 | OAuth consumer registration details: consumer type (HMAC-SHA1 assumed from `consumerSecret` usage), registered callback URL(s) and prefix-matching behavior, granted rights (upload file edit page?), owner account | Phase 3/10; R1 | Yes for live login test |
 | Q4 | Is/was there an external worker consuming `jobs/*.json` (the "bot will upload in the next minutes" text in `up.php`)? Any cron/`toolforge-jobs` on the tool account? | Whether job logging must be preserved beyond an audit trail; possible hidden active feature | No — default: keep writing logs, no worker |
 | Q5 | Is the 2-year token-cookie persistence a product requirement, or is session-length login (re-login after browser close/expiry) acceptable? | Session design (plain Flask session vs Flask-Session/Fernet cookies); R2 | Phase 3 design decision |
-| Q6 | Is the `by=url` upload branch (Commons fetching from the tool's own public `/files/` dir) used by anything outside this repo (bots, other tools)? | Whether to port it (with a secure redesign) or drop | No — default: drop |
+| Q6 | Is the `by=url` upload branch used by anything outside this repo? **Now strongly presumed dead**: with the real INI values it builds a 404 URL (`/ncc_to_c/files/…` vs actual `/files/…`, see [05 §5.2](05-file-upload-workflow.md)), so it cannot have worked in production as configured. | Whether to port it (with a secure redesign) or drop | No — default: **drop** |
 | Q7 | The "get files" button inside the form also submits it (no `type="button"`, [06 §6.5](06-frontend-analysis.md)) — bug or intended? | UX parity vs fix | No — default: reproduce, then fix post-migration |
 | Q8 | How is `INIFILE` injected into the PHP webservice today (`webservice --env`, manifest `env:`, wrapper script)? | Phase 10 replication | Phase 10 |
 | Q9 | Which `python3.x` runtimes does Toolforge k8s currently offer, and is a test wiki available for a scratch OAuth consumer? | Phase 10 pin; R1 early testing | Phase 10 |

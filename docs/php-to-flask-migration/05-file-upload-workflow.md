@@ -89,11 +89,13 @@ See [04 §4.4](04-mediawiki-api-integration.md) for the parameter table. Notes:
   link and category appended — **partial-failure produces broken descriptions rather than an
   error**). **[V]**
 - The `by=url` branch rewrites the source URL to `$main_site/$tool_folder/files/<tmp_name>`
-  (upload.php:95-97). Given `tool_folder` is the UI folder (`ncc_to_c`) but files land in
-  `public_html/files/`, the constructed URL looks **wrong by one path segment**
-  (`/ncc_to_c/files/…` vs actual `/files/…`) unless `$main_site`/`$tool_folder` are configured
-  differently in the real INI — cannot be verified from the repo
-  ([Open Question Q1/Q6](14-recommendations-and-open-questions.md)).
+  (upload.php:95-97). **Confirmed bug [V]**: with the real INI values now known
+  (`main_site = https://ncc2commons.toolforge.org`, `tool_folder = ncc_to_c`), the constructed URL
+  is `https://ncc2commons.toolforge.org/ncc_to_c/files/<tmp_name>`, while `downloadFile()` writes
+  to `public_html/files/` — served at `/files/<tmp_name>`, one segment off. `.lighttpd.conf`
+  contains no active rewrite that could bridge this, so the `by=url` branch would give Commons a
+  404 URL. It is dead in the JS flow (which always sends `by=file`) — additional evidence for
+  dropping it in the migration ([Open Question Q6](14-recommendations-and-open-questions.md)).
 
 ### 6. Response handling (upload.php:106-129 + `js/up2.js`)
 - Falsy cURL result → `{"error":"Failed to upload the file"}`.

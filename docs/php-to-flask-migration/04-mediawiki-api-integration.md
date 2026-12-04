@@ -18,10 +18,11 @@ Every interaction with MediaWiki APIs in the repository, with signing mechanism 
 | A10 | `auth/api.php` (LEGACY) | `<target>/w/api.php` via oauthclient | session tokens (never set) | `do=upload`/`do=exists` (`action=query&titles=File:…` existence check) | dead in active flow |
 | A11 | `public_html/oauth.php` (LEGACY demo) | domain by `SERVER_NAME` | hand-rolled `sign_request()` HMAC-SHA1 | `action=query&meta=userinfo`, `action=tokens&type=edit` (deprecated token API), `action=edit` (talk-page post), identify-JWT manual verify | not linked from UI |
 
-`target_domain` = `commons.wikimedia.org` for this tool (per `oauth.php:13-15` mapping for
-`ncc2commons.toolforge.org` and the INI filename `OAuthConfig_commons_new.ini`; the active INI is
-not in the repo — **[A]**, see Open Question Q1). `source_site` = `nccommons.org` **[A from
-hard-coded URLs in A6-A9]**.
+`target_domain` = `commons.wikimedia.org`, `source_site` = `nccommons.org` — **confirmed** by the
+real (non-secret) values now present in [`confs/OAuthConfig.ini.example`](../../confs/OAuthConfig.ini.example)
+(`main_site = https://ncc2commons.toolforge.org`, `tool_domain = ncc2commons.toolforge.org`,
+`tool_folder = ncc_to_c`). **[V]** (The secrets — `consumerKey`, `consumerSecret`, `cookie_key` —
+are correctly redacted in that file; the real INI stays server-side only.)
 
 ## 4.2 OAuth signing mechanism (active path)
 
@@ -79,8 +80,12 @@ fully buffered in PHP memory** during download (`CURLOPT_RETURNTRANSFER` → `fi
   the dead `save_it()` JS function (3 attempts).** **[V]**
 - User-Agent policy: INI `gUserAgent` for oauthclient calls; hard-coded
   `NCC2Commons/1.0 (https://NCC2Commons.toolforge.org/; tools.NCC2Commons@toolforge.org)` for A6/A7
-  (`get_img_info.php:13`, `get_text.php:13`) and in JS `Api-User-Agent` headers — Wikimedia's
-  User-Agent policy is satisfied for the tool's own calls. **[V]**
+  (`get_img_info.php:13`, `get_text.php:13`) and in JS `Api-User-Agent` headers. **Update:** the
+  real INI value is now known to be `gUserAgent = 'MediaWikiOAuthClient/1.0'` — the generic
+  library default, which does **not** comply with Wikimedia's User-Agent policy (no tool URL or
+  contact info) for the OAuth-signed Commons calls (A1-A5). **[V]** The Flask app must use a
+  compliant UA everywhere, e.g. the same `NCC2Commons/1.0 (…; tools.NCC2Commons@toolforge.org)`
+  string the proxies already use.
 
 ## 4.6 Differences: local-file upload vs. remote-URL import
 
