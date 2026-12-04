@@ -1,0 +1,82 @@
+{# Port of helps/header_nav.php::header_nav_tag() with the custom
+   login/username/logout <li> block from ncc_to_c/header.php:107-133 and the
+   dark-mode dropdown from helps/darkmode.php::dark_mode_icon(). #}
+<header class="mb-3 border-bottom">
+    <nav id="mainnav" class="navbar navbar-expand-lg shadow">
+        <div class="container-fluid" id="navbardiv">
+            <a class="navbar-brand mb-0 h1" href="{{ url_for('main.index') }}" style="color:#0d6efd;">
+                NCCommons to Commons
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar"
+                aria-controls="collapsibleNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="collapsibleNavbar">
+                <ul class="navbar-nav flex-row flex-wrap bd-navbar-nav">
+                    <li class="nav-item col-4 col-lg-auto">
+                        <a class="nav-link py-2 px-0 px-lg-2" href="https://nccommons.org/" target="_blank">
+                            <span class="navtitles">NC Commons</span>
+                        </a>
+                    </li>
+                    <li class="nav-item col-4 col-lg-auto active" id="ncc_to_c">
+                        <a class="nav-link py-2 px-0 px-lg-2 active" href="{{ url_for('main.index') }}">
+                            <span class="navtitles">NC Commons to Commons</span>
+                        </a>
+                    </li>
+                    <li class="nav-item col-4 col-lg-auto">
+                        <a class="nav-link py-2 px-0 px-lg-2" href="https://github.com/MrIbrahem/NCC2Commons" target="_blank">
+                            <span class="navtitles">Github</span>
+                        </a>
+                    </li>
+                </ul>
+                <hr class="d-lg-none text-black-50">
+                <ul class="navbar-nav flex-row flex-wrap bd-navbar-nav ms-lg-auto">
+                    <li class="nav-item col col-lg-auto dropdown">
+                        <button class="btn btn-link nav-link py-2 px-0 px-lg-2 dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (light)">
+                        <svg class="bi my-1 theme-icon-active"><use href="#sun-fill"></use></svg>
+                        <span class="d-lg-none ms-2" id="bd-theme-text"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme-text">
+                        <li>
+                            <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="light" aria-pressed="true">
+                            <svg class="bi me-2 opacity-50 theme-icon"><use href="#sun-fill"></use></svg>
+                            Light
+                            <svg class="bi ms-auto d-none"><use href="#check2"></use></svg>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
+                            <svg class="bi me-2 opacity-50 theme-icon"><use href="#moon-stars-fill"></use></svg>
+                            Dark
+                            <svg class="bi ms-auto d-none"><use href="#check2"></use></svg>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="auto" aria-pressed="false">
+                            <svg class="bi me-2 opacity-50 theme-icon"><use href="#circle-half"></use></svg>
+                            Auto
+                            <svg class="bi ms-auto d-none"><use href="#check2"></use></svg>
+                            </button>
+                        </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item col-4 col-lg-auto" id="">
+                        <a id="username_li" href="" class="nav-link py-2 px-0 px-lg-2" style="display:none">
+                            <i class="fas fa-user fa-sm fa-fw mr-2"></i> <span class="navtitles" id="user_name">{{ username }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item col-4 col-lg-auto" id="loginli">
+                        <a role="button" class="nav-link py-2 px-0 px-lg-2" href="{{ url_for('auth.login_alias', a='login') }}">
+                            <i class="fas fa-sign-in-alt fa-sm fa-fw mr-2"></i> <span class="navtitles">Login</span>
+                        </a>
+                    </li>
+                    <li class="nav-item col-4 col-lg-auto">
+                        <a id="logout_btn" class="nav-link py-2 px-0 px-lg-2" href="{{ url_for('auth.login_alias', a='logout') }}" style="display:none">
+                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2"></i> <span class="d-lg-none navtitles">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

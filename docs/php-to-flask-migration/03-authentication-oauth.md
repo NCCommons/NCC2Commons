@@ -118,17 +118,17 @@ whoever authorized through it. **[V]** Recommendation: do not migrate; delete af
 
 ## 3.3 Security concerns in the current auth design (summary — details in [07](07-security-audit.md))
 
-| Issue | Where | Severity |
-|---|---|---|
-| Decryption fallback returns raw cookie (token/username forgery surface) | helps.php:36 | High |
-| No CSRF protection on `a=upload` (GET, cookie-auth) | upload.php / up2.js | High |
-| Ciphertext echoed into callback response | helps.php:17 | Medium |
-| `$username` echoed unescaped into navbar (combined with fallback → stored self-XSS) | header.php:17 | Medium |
-| Open redirect via `HTTP_REFERER` on logout | logout.php:12-14 | Medium |
-| No `SameSite` attribute on token cookies | helps.php:18-26 | Medium |
-| Session cookie defaults not hardened for the login-phase session | login.php:36 | Low |
-| `identify()` result ignored server-side; UI-only auth gating | upload.php:26 | Medium |
-| Debug output enabled by user-controllable `?test` | multiple | Low |
+| Issue                                                                               | Where               | Severity |
+| ----------------------------------------------------------------------------------- | ------------------- | -------- |
+| Decryption fallback returns raw cookie (token/username forgery surface)             | helps.php:36        | High     |
+| No CSRF protection on `a=upload` (GET, cookie-auth)                                 | upload.php / up2.js | High     |
+| Ciphertext echoed into callback response                                            | helps.php:17        | Medium   |
+| `$username` echoed unescaped into navbar (combined with fallback → stored self-XSS) | header.php:17       | Medium   |
+| Open redirect via `HTTP_REFERER` on logout                                          | logout.php:12-14    | Medium   |
+| No `SameSite` attribute on token cookies                                            | helps.php:18-26     | Medium   |
+| Session cookie defaults not hardened for the login-phase session                    | login.php:36        | Low      |
+| `identify()` result ignored server-side; UI-only auth gating                        | upload.php:26       | Medium   |
+| Debug output enabled by user-controllable `?test`                                   | multiple            | Low      |
 
 ## 3.4 Python alternatives — evaluation
 
@@ -136,24 +136,24 @@ whoever authorized through it. **[V]** Recommendation: do not migrate; delete af
 
 - Implements OAuth **1.0a** generically (HMAC-SHA1), which is exactly what MediaWiki's
   `Special:OAuth` (legacy consumer) speaks. The three-legged dance maps cleanly:
-  - `fetch_request_token(initiate_url)` → `authorization_url(authorize_url, request_token)` →
-    `fetch_access_token(token_url, verifier=…)`.
-  - Authenticated API calls: `session.post(api_url, data=params, files=…)` — the same session signs
-    both form params and files, matching `makeOAuthCall(..., $post=true, $params)`.
+    - `fetch_request_token(initiate_url)` → `authorization_url(authorize_url, request_token)` →
+      `fetch_access_token(token_url, verifier=…)`.
+    - Authenticated API calls: `session.post(api_url, data=params, files=…)` — the same session signs
+      both form params and files, matching `makeOAuthCall(..., $post=true, $params)`.
 - **Caveats verified against MediaWiki OAuth behavior (must be handled manually):**
-  1. MediaWiki's `initiate`/`token` endpoints want `format=json` **inside the signed query** and
-     return JSON (`{"key":…,"secret":…}`) or form-encoded depending on version — parse both.
-  2. `Special:OAuth/identify` returns a **JWT (HS256)** that must be decoded and its payload checked
-     (`aud` == consumer key, `iss`, `exp`). `requests-oauthlib` does **not** do this; use
-     `PyJWT` with `algorithms=["HS256"]`, key = consumer secret (mirrors oauth.php:470-478 and
-     what oauthclient's `identify()` does).
-  3. `oauth_callback` must be passed at `fetch_request_token` time and match the registered
-     callback prefix.
-  4. RSA consumers (OAuth 1.0a with RSA keys) are **not** supported by `requests-oauthlib`'s
-     HMAC path; the tool's INI stores `consumerSecret` ⇒ HMAC-SHA1 consumer ⇒ fine. Confirm the
-     registered consumer type ([Open Question Q3](14-recommendations-and-open-questions.md)).
+    1. MediaWiki's `initiate`/`token` endpoints want `format=json` **inside the signed query** and
+       return JSON (`{"key":…,"secret":…}`) or form-encoded depending on version — parse both.
+    2. `Special:OAuth/identify` returns a **JWT (HS256)** that must be decoded and its payload checked
+       (`aud` == consumer key, `iss`, `exp`). `requests-oauthlib` does **not** do this; use
+       `PyJWT` with `algorithms=["HS256"]`, key = consumer secret (mirrors oauth.php:470-478 and
+       what oauthclient's `identify()` does).
+    3. `oauth_callback` must be passed at `fetch_request_token` time and match the registered
+       callback prefix.
+    4. RSA consumers (OAuth 1.0a with RSA keys) are **not** supported by `requests-oauthlib`'s
+       HMAC path; the tool's INI stores `consumerSecret` ⇒ HMAC-SHA1 consumer ⇒ fine. Confirm the
+       registered consumer type ([Open Question Q3](14-recommendations-and-open-questions.md)).
 - Note: Wikimedia now also offers **OAuth 2.0** for registered apps. Migrating to OAuth2 would be
-  simpler long-term, but it requires a *new* consumer registration and changes user consent; it is
+  simpler long-term, but it requires a _new_ consumer registration and changes user consent; it is
   therefore out of scope for a behavior-preserving migration — list as a follow-up option. **[R]**
 
 ### Option B — `mwclient`

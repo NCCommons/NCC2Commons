@@ -3,10 +3,12 @@
 require("darkmode.php");
 $them_li = dark_mode_icon();
 
-function is_active($page, $id) {
+function is_active($page, $id)
+{
     return $page == $id ? 'active' : '';
 }
-function header_nav_tag($title="NCCommons to Commons", $page='', $log_lis='') {
+function header_nav_tag($title = "NCCommons to Commons", $page = '', $log_lis = '')
+{
     global $them_li;
 
     $ncc_to_c_active = is_active($page, 'ncc_to_c');
@@ -60,7 +62,7 @@ function header_nav_tag($title="NCCommons to Commons", $page='', $log_lis='') {
                                 </a>
                             </li>
                         </ul>
-                        <hr class="d-lg-none text-black-50">
+                        <hr class="d-lg-none text-dark-subtle text-50">
                         <ul class="navbar-nav flex-row flex-wrap bd-navbar-nav ms-lg-auto">
                             <li class="nav-item col col-lg-auto dropdown">
                                 $them_li

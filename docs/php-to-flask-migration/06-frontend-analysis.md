@@ -9,7 +9,6 @@
 | Legacy progress | `ncc_to_c/up.php` | Simpler variant of the above | Not linked; loads `up2.js` but has no auto-start — dead |
 | OAuth pages | `auth/login.php` (redirect + link text), `auth/callback.php` (plaintext links + identity echo), `auth/logout.php` (pure redirect) | Minimal HTML | Callback page briefly flashes ciphertext because `add_to_cookie()` echoes (helps.php:17) |
 | Test harness | `ncc_to_c/tests/test_text.php` | Raw form to run `make_file_text` | Dev-only |
-| Legacy demo | `public_html/oauth.php` | Hello-World links page | Dead |
 
 ## 6.2 Shared chrome
 

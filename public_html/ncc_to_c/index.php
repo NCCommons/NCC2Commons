@@ -15,9 +15,8 @@ $files = $_REQUEST['files'] ?? '';
 
 $test_input = ($test != '') ? '<input name="test" id="test" value="1" hidden>' : '';
 // decode title ' and "
-// if localhost then tiitle = Radiopaedia case "Malignant" anomalous interarterial course of the right coronary artery id: 172209 study: 139098
 if ($title == '' && $_SERVER['SERVER_NAME'] == 'localhost') {
-    $title = 'Radiopaedia case "Malignant" anomalous interarterial course of the right coronary artery id: 172209 study: 139098';
+    $title = 'Radiopaedia case Acute sialadenitis id: 150254 study: 124809';
 }
 
 $title_d  = htmlentities($title);
@@ -45,9 +44,10 @@ echo <<<HTML
                     <div class='col-md-10'>
                         <div class='input-group mb-3'>
                             <div class='input-group-prepend'>
-                                <span class='input-group-text'>Title</span>
+                                <span class='input-group-text'>Radiopaedia sets Title</span>
                             </div>
-                            <input class='form-control' type='text' id='title' name='title' value="$title_d" />
+                            <input class='form-control' type='text' id='title' name='title' value="$title_d"
+                            placholder="Radiopaedia case Acute sialadenitis id: 150254 study: 124809"/>
                         </div>
                     </div>
                     <div class='col-md-2'>
