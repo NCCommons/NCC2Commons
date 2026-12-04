@@ -2,6 +2,11 @@
 
 All findings in this document are **[V]** verified by reading the source, unless marked **[A]**.
 
+> **Repo state note:** this analysis describes the snapshot at commit `18d73c1`. Since then the
+> maintainer deleted `public_html/oauth.php` (`3d2fffb`) and `public_html/auth/api.php` (`97ffadc`)
+> and trimmed `auth/load.php` (`f9e0cfc`). References to those files below describe the analyzed
+> snapshot / git history.
+
 ## 1.1 Repository layout and Toolforge conventions
 
 ```

@@ -3,6 +3,16 @@
 > **Status:** Analysis-only deliverable. No application source code was modified.
 > **Scope:** Full technical study of the PHP codebase, security audit, proposed Flask architecture,
 > migration mapping, Toolforge deployment plan, testing strategy, phased roadmap, and risk assessment.
+>
+> **Repo state update (post-analysis):** the maintainer has since (a) populated
+> `confs/OAuthConfig.ini.example` with the real **non-secret** values — resolving Open Question Q1
+> (secrets verified as never committed, in any branch/history blob); (b) **deleted** the legacy
+> `public_html/oauth.php` (commit `3d2fffb`, closing audit finding S17) and `public_html/auth/api.php`
+> (commit `97ffadc`, removing the broken legacy API); and (c) updated `auth/load.php` (commit
+> `f9e0cfc`): commented out the `?test` display-errors block (partially mitigates S12) and trimmed
+> the action whitelist to `login, logout, callback, index, userinfo, upload, user_infos` (removes
+> the dead `edit`/`api` actions of S19; `userinfo` still points at a non-existent file). Documents
+> below mark these where relevant; line references are to the analyzed snapshot unless noted.
 
 ---
 
@@ -42,10 +52,12 @@ from **NC Commons** (`nccommons.org`, a MediaWiki site) into **Wikimedia Commons
 
 - ~2,443 lines total (PHP + JS + CSS), 30 non-vendor files.
 - Contains a **significant amount of legacy/dead code**: the standalone
-  [`public_html/oauth.php`](../../public_html/oauth.php) (573-line MediaWiki "OAuth Hello World"
-  demo), [`auth/api.php`](../../public_html/auth/api.php) (broken — reads session tokens that the
-  callback never sets), [`ncc_to_c/up.php`](../../public_html/ncc_to_c/up.php) (superseded by
-  `up2.php`), plus dispatcher entries for deleted files (`a=edit`, `a=userinfo`).
+  `public_html/oauth.php` (573-line MediaWiki "OAuth Hello World" demo, **deleted in commit
+  `3d2fffb`**), `auth/api.php` — broken, reads session tokens that the callback
+  never sets (**deleted in commit `97ffadc`**), [`ncc_to_c/up.php`](../../public_html/ncc_to_c/up.php)
+  (superseded by `up2.php`), plus dispatcher entries for deleted files (`a=edit`, `a=userinfo` —
+  since trimmed from the whitelist in commit `f9e0cfc`, which also commented out the `?test`
+  debug-display block in `load.php`).
 - Composer dependencies (locked): `mediawiki/oauthclient 1.2.0`, `defuse/php-encryption v2.4.0`
   (+ `paragonie/random_compat`, `psr/log`).
 - Deployment: Toolforge Kubernetes webservice; `service.manifest` declares `web: php7.4` while its

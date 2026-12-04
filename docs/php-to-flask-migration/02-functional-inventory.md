@@ -22,8 +22,8 @@ reading the implementation; line numbers refer to the current working tree.
 | F13 | Wikitext transformation | Prepare original file description for Commons: inject nccommons source link after `\|Source =`, `{{PD-medical}}` → strip `{{CC-BY-NC-SA-3.0}}` & fill Permission, remove all `[[Category:…]]`, append `[[Category:Files imported from NC Commons]]` | `ncc_to_c/text.php::make_file_text()/get_from_nc_commons()` | used by `auth/upload.php:70`, tested by `tests/test_text.php` | — | No | `https://nccommons.org/wiki/File:<name>?action=raw` via `file_get_contents` | string |
 | F14 | Dark/light mode | Bootstrap color-mode switcher | `helps/darkmode.php` + `helps/color-modes.js` | `header_nav.php` | — | No | — | UI only (localStorage `theme`) |
 | F15 | Navbar / shared chrome | Site header, CDN selection with health check | `ncc_to_c/header.php`, `helps/header_nav.php` | — | inline JS in `header.php` | — | tools-static.wmflabs.org / cdnjs.cloudflare.com | HTML |
-| F16 | Legacy OAuth demo | Standalone Hello-World: authorize/edit-talk-page/identify/testspecial | `public_html/oauth.php?action=…` | none (self-contained) | — | session-based | configurable wiki by `SERVER_NAME` (mdwiki/ncc2commons/nccroptool) | HTML debug output |
-| F17 | Legacy JSON API | `?do=upload` (local file **or** URL) and `?do=exists` (File: page existence on target wiki) | `auth/api.php` | `load.php` (`?a=api`) | none found | Reads `$_SESSION['access_key']` — **never set by callback.php ⇒ broken in the active flow** **[V]** | Commons API | JSON |
+| F16 | Legacy OAuth demo — **DELETED** (commit `3d2fffb`) | Standalone Hello-World: authorize/edit-talk-page/identify/testspecial | ~~`public_html/oauth.php?action=…`~~ | none (self-contained) | — | session-based | configurable wiki by `SERVER_NAME` (mdwiki/ncc2commons/nccroptool) | HTML debug output |
+| F17 | Legacy JSON API — **DELETED** (commit `97ffadc`) | `?do=upload` (local file **or** URL) and `?do=exists` (File: page existence on target wiki) | ~~`auth/api.php`~~ | `load.php` (`?a=api` — removed from whitelist in `f9e0cfc`) | none found | Reads `$_SESSION['access_key']` — **never set by callback.php ⇒ broken in the active flow** **[V]** | Commons API | JSON |
 | F18 | Legacy simple upload page | Older version of F6 without per-file checks | `ncc_to_c/up.php` | `log.php`, `header.php` | loads `up2.js` but no auto-start | — | — | HTML |
 | F19 | Key generation (CLI) | Create a new Defuse `secret-key.txt` (0600), refuse to overwrite | `generate-key.php` | vendor | — | — | — | file |
 | F20 | Text-transform test harness | Browser form to run `make_file_text()` on a filename | `ncc_to_c/tests/test_text.php` | `text.php` | — | **No** | nccommons.org | raw text echo |
@@ -62,5 +62,6 @@ reading the implementation; line numbers refer to the current working tree.
 The Python app must reproduce, at minimum: F1, F2, F3 (unchanged JS), F4, F5, F6, F7 (decide
 keep/drop — [Open Question Q4](14-recommendations-and-open-questions.md)), F8, F9, F10, F11, F12,
 F13 (exact string transforms — unit-testable from `text.php`), F14, F15.
-F16/F17/F18 are recommended **not** to be migrated (legacy/broken); this must be confirmed by the
-maintainer ([Open Question Q2](14-recommendations-and-open-questions.md)).
+F16/F17 are now **deleted from the repo** (commits `3d2fffb`, `97ffadc`); F18 (`up.php`) remains
+and is recommended **not** to be migrated — confirm with the maintainer
+([Open Question Q2](14-recommendations-and-open-questions.md)).

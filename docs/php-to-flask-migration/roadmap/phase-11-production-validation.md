@@ -19,8 +19,10 @@ surface.
 2. **User-visible notices**: brief banner/README note about the rework (optional, maintainer's
    call); update `toolinfo.json` if URLs changed.
 3. **Legacy removal** (after sign-off):
-   - Delete `public_html/` PHP tree, `oauth.php` (S17 gone), `auth/api.php`, `up.php`,
-     `tests/test_text.php`, `.lighttpd.conf`, `composer.*`, `vendor/`, `generate-key.php`.
+   - Already deleted by maintainer: `oauth.php` (`3d2fffb`), `auth/api.php` (`97ffadc`) — verify
+     removal from the **deployed server copy** too, not just the repo.
+   - Delete remaining `public_html/` PHP tree, `up.php`, `tests/test_text.php`, `.lighttpd.conf`,
+     `composer.*`, `vendor/`, `generate-key.php`.
    - Remove transition aliases (`*.php` routes) once bookmarks/monitoring no longer need them —
      **except** the OAuth callback alias if the consumer registration still points at it (Q10).
    - Remove CSP report-only → enforcing.

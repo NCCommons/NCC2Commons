@@ -101,7 +101,7 @@ $tool_domain, true, true)`, then redirects to `HTTP_REFERER` (fallback `/index.p
 **open-redirect** pattern (audit F8). Cookies are only expired; tokens remain valid on the wiki
 until revoked via `Special:OAuthManageMyGrants`. **[V]**
 
-## 3.2 The legacy implementation ([`public_html/oauth.php`](../../public_html/oauth.php))
+## 3.2 The legacy implementation (`public_html/oauth.php` — deleted in commit `3d2fffb`)
 
 A near-verbatim copy of Wikimedia's "OAuth Hello World" example: hand-rolled `sign_request()`
 (HMAC-SHA1, oauth.php:104-152), `initiate`/`token` exchange, `doApiQuery()`, `doEdit()` (posts to
