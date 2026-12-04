@@ -101,7 +101,7 @@ $tool_domain, true, true)`, then redirects to `HTTP_REFERER` (fallback `/index.p
 **open-redirect** pattern (audit F8). Cookies are only expired; tokens remain valid on the wiki
 until revoked via `Special:OAuthManageMyGrants`. **[V]**
 
-## 3.2 The legacy implementation ([`public_html/oauth.php`](../../public_html/oauth.php))
+## 3.2 The legacy implementation (`public_html/oauth.php` — deleted in commit `3d2fffb`)
 
 A near-verbatim copy of Wikimedia's "OAuth Hello World" example: hand-rolled `sign_request()`
 (HMAC-SHA1, oauth.php:104-152), `initiate`/`token` exchange, `doApiQuery()`, `doEdit()` (posts to
@@ -180,7 +180,10 @@ Replace encrypted cookies with **Flask's signed server-side session** or a sessi
   Flask-Session with filesystem/redis backend (Toolforge: filesystem under `~/service-logs` or
   tool's data dir; Redis is **not** generally available on Toolforge k8s), or keep a
   Defuse-equivalent encrypted cookie using `cryptography.fernet` (Fernet ≈ Defuse's
-  encrypt-then-MAC design) with the key from the same INI/env secret.
+  encrypt-then-MAC design) with the key from the same INI/env secret. If the cookie route is
+  taken, additionally **bind the token to the client** (store a hash of IP/User-Agent alongside
+  and re-check on use) and shorten the lifetime — a 2-year client-held access token widens the
+  theft/abuse window considerably compared to server-side sessions.
 - CSRF: add a per-session token (Flask-WTF `CSRFProtect`) on the upload endpoint and switch it to
   POST — the one intentional behavior change recommended for security parity
   (see audit F2 mitigation).

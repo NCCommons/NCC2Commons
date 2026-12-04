@@ -1,4 +1,9 @@
-agent = ''
-consumerKey = ''
-consumerSecret = ''
-domain = 'nccommons.org'
+consumerKey = '....'
+consumerSecret = '...'
+cookie_key = '...'
+main_site = "https://ncc2commons.toolforge.org"
+tool_domain = 'ncc2commons.toolforge.org'
+target_domain = 'commons.wikimedia.org'
+source_site = 'nccommons.org'
+tool_folder = "ncc_to_c"
+gUserAgent = 'MediaWikiOAuthClient/1.0'

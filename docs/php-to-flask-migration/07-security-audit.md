@@ -22,14 +22,14 @@ implementation must do — these fixes are requirements for
 | S9 | Medium | Encrypted cookie ciphertext echoed into HTML responses | `auth/helps.php:17` |
 | S10 | Medium | No server-side authorization on upload; `identify()` result ignored; UI-only gating | `auth/upload.php:26`, `index.php:28-29`, `up2.php:109` |
 | S11 | Medium | Temp-file cleanup skipped on all error paths → data remnant + disk exhaustion | `auth/upload.php:110-125` |
-| S12 | Low | User-triggerable verbose error display (`?test`) | `index.php:5-9`, `up2.php:5-9`, `auth.php:3-7`, `load.php:3-7` |
+| S12 | Low | User-triggerable verbose error display (`?test`) — **partially fixed**: `load.php` block commented out in commit `f9e0cfc`; still present in other files | `index.php:5-9`, `up2.php:5-9`, `auth.php:3-7`, ~~`load.php:3-7`~~ |
 | S13 | Low | Deprecated `FILTER_SANITIZE_STRING` used as if it were validation | `upload.php:62-63`, `api.php:89-90,133`, `apis/*.php` |
 | S14 | Low | Whole-file in-memory download; no size/count/rate limits → DoS via large files or loops | `auth/upload.php:50-53`, `js` loop is client-side only |
 | S15 | Low | Exception object serialized to client | `apis/get_img_info.php:70` |
 | S16 | Low | Unencoded user input interpolated into outbound URLs (path/query injection on fixed host) | `apis/get_text.php:47`, `text.php:5` |
-| S17 | Low | Legacy `oauth.php` publicly reachable: always-on `display_errors`, weak nonces, talk-page write action | `public_html/oauth.php:2-4,178` etc. |
+| S17 | Low | **RESOLVED** — legacy `oauth.php` deleted from the repo (commit `3d2fffb`); ensure it is also removed from the deployed `public_html/` on Toolforge | ~~`public_html/oauth.php:2-4,178`~~ |
 | S18 | Low | Login-phase PHP session cookie uses default flags (no Secure/HttpOnly/SameSite set explicitly) | `auth/login.php:36-38` |
-| S19 | Info | Dead dispatcher actions cause 500s (`a=edit`, `a=userinfo`) | `auth/load.php:14` |
+| S19 | Info | Dead dispatcher actions cause 500s (`a=edit`, `a=userinfo`) — **partially fixed** in `f9e0cfc` (`edit`/`api` removed from whitelist; `userinfo` still listed but has no file) | `auth/load.php:15` (current) |
 | S20 | Info | Positives: action whitelist prevents LFI; Defuse authenticated encryption is sound; prod cookies are Secure+HttpOnly; secrets outside web root & git-ignored; official OAuth client library; UA policy respected | — |
 
 No **Critical** findings: the tool holds no write access beyond what each user individually grants
@@ -167,9 +167,9 @@ unserialization of user data).
   (`get_text.php:47`, `text.php:5`) without `urlencode` — `#`/`?`/path segments alter the fetched
   resource on that fixed host; low impact but breaks correctness and could fetch unintended pages.
   *Fix:* `urllib.parse.quote`.
-- **S17:** legacy `oauth.php` is live: permanent `display_errors`, `md5(microtime().mt_rand())`
-  nonces, an `action=edit` that posts to the authorizing user's talk page, multi-tool `SERVER_NAME`
-  config for tools that may no longer point here. *Fix:* delete (see Open Question Q2).
+- **S17:** ~~legacy `oauth.php` is live~~ **RESOLVED**: file deleted (commit `3d2fffb`). Verify the
+  deployed copy under `~/www/oauth.php` on Toolforge is removed too — repo deletion does not
+  delete server files.
 - **S18:** the login-phase session (`session_start()` in `login.php:36`) uses PHP defaults;
   `session.cookie_secure/httponly/samesite` are not configured (the hardened
   `session_set_cookie_params` call exists only in `user_infos.php:7-10`, which in production never
@@ -177,8 +177,11 @@ unserialization of user data).
   impact. *Fix:* Flask session cookie config `SESSION_COOKIE_SECURE/HTTPONLY/SAMESITE`.
 
 ### S19/S20 — Informational
-- Dispatcher whitelist (`load.php:14`) is good practice and **does** prevent LFI; however it
-  references removed files (`edit`, `userinfo`) → uncaught fatals (`?a=edit`).
+- Dispatcher whitelist (`load.php:15`, post-`f9e0cfc`) is good practice and **does** prevent LFI;
+  it originally
+  referenced removed files (`edit`, `userinfo`) → uncaught fatals (`?a=edit`). Commit `f9e0cfc`
+  trimmed the whitelist to `login, logout, callback, index, userinfo, upload, user_infos`
+  (`edit`/`api` gone; `userinfo` remains without a backing file).
 - Positives worth preserving: secrets live outside the web root
   (`/data/project/ncc2commons/confs/…`) and `confs/*.ini` is git-ignored; `generate-key.php`
   refuses to overwrite and chmods 0600; production cookies are Secure+HttpOnly; the official
