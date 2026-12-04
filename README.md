@@ -12,14 +12,14 @@ NCC2Commons simplifies the process of transferring medical imaging files from NC
 4. Transforms wikitext metadata (adds source links, handles licenses, rewrites categories)
 5. Uploads files to Wikimedia Commons with proper attribution
 
-**Author:** Mr. Ibrahem  
-**Live deployment:** https://ncc2commons.toolforge.org/  
+**Author:** Mr. Ibrahem
+**Live deployment:** https://ncc2commons.toolforge.org/
 **Keywords:** commons, nccommons
 
 ## Status
 
-**Current technology:** PHP 7.4/8.2  
-**Migration status:** Active migration to Python 3 + Flask  
+**Current technology:** PHP 7.4/8.2
+**Migration status:** Active migration to Python 3 + Flask
 **Documentation:** See [docs/php-to-flask-migration/](docs/php-to-flask-migration/) for complete migration assessment
 
 ## Features
@@ -27,9 +27,9 @@ NCC2Commons simplifies the process of transferring medical imaging files from NC
 - **OAuth 1.0a Authentication:** Secure login via Wikimedia Commons
 - **Batch File Import:** Extract and import multiple files from a single page
 - **Automatic Metadata Transformation:**
-  - Source link injection
-  - License handling (e.g., `{{PD-medical}}` conversion)
-  - Category rewriting
+    - Source link injection
+    - License handling (e.g., `{{PD-medical}}` conversion)
+    - Category rewriting
 - **Client-Driven Upload Loop:** Sequential file processing with progress tracking
 - **jQuery UI Autocomplete:** Quick page title selection
 
@@ -44,45 +44,50 @@ NCC2Commons simplifies the process of transferring medical imaging files from NC
 ### Setup
 
 1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd NCC2Commons
-   ```
+
+    ```bash
+    git clone <repository-url>
+    cd NCC2Commons
+    ```
 
 2. **Install PHP dependencies:**
-   ```bash
-   cd public_html
-   composer install
-   ```
+
+    ```bash
+    cd public_html
+    composer install
+    ```
 
 3. **Configure OAuth credentials:**
-   ```bash
-   cp confs/OAuthConfig.ini.example confs/OAuthConfig.ini
-   ```
-   
-   Edit `confs/OAuthConfig.ini` with your OAuth credentials:
-   ```ini
-   consumerKey = 'your_consumer_key'
-   consumerSecret = 'your_consumer_secret'
-   target_domain = 'commons.wikimedia.org'
-   source_site = 'https://nccommons.org'
-   main_site = 'https://commons.wikimedia.org'
-   tool_folder = 'ncc2commons'
-   gUserAgent = 'NCC2Commons/1.0'
-   cookie_key = 'your_encryption_key'
-   ```
+
+    ```bash
+    cp confs/OAuthConfig.ini.example confs/OAuthConfig.ini
+    ```
+
+    Edit `confs/OAuthConfig.ini` with your OAuth credentials:
+
+    ```ini
+    consumerKey = 'your_consumer_key'
+    consumerSecret = 'your_consumer_secret'
+    target_domain = 'commons.wikimedia.org'
+    source_site = 'https://nccommons.org'
+    main_site = 'https://commons.wikimedia.org'
+    tool_folder = 'ncc2commons'
+    gUserAgent = 'NCC2Commons/1.0'
+    cookie_key = 'your_encryption_key'
+    ```
 
 4. **Generate encryption key:**
-   ```bash
-   php generate-key.php
-   ```
-   
-   Copy the output to `cookie_key` in your config file.
+
+    ```bash
+    php generate-key.php
+    ```
+
+    Copy the output to `cookie_key` in your config file.
 
 5. **Set environment variable:**
-   ```bash
-   export INIFILE=/path/to/OAuthConfig.ini
-   ```
+    ```bash
+    export INIFILE=/path/to/OAuthConfig.ini
+    ```
 
 ### Running Locally
 
@@ -198,16 +203,16 @@ php test_*.php
 
 ## Configuration Reference
 
-| Parameter | Description |
-|-----------|-------------|
-| `consumerKey` | OAuth consumer key |
-| `consumerSecret` | OAuth consumer secret |
-| `target_domain` | Target wiki domain (commons.wikimedia.org) |
-| `source_site` | Source wiki URL (https://nccommons.org) |
-| `main_site` | Main wiki URL (https://commons.wikimedia.org) |
-| `tool_folder` | Tool path on Toolforge |
-| `gUserAgent` | User agent string for API requests |
-| `cookie_key` | Defuse encryption key for cookies |
+| Parameter        | Description                                   |
+| ---------------- | --------------------------------------------- |
+| `consumerKey`    | OAuth consumer key                            |
+| `consumerSecret` | OAuth consumer secret                         |
+| `target_domain`  | Target wiki domain (commons.wikimedia.org)    |
+| `source_site`    | Source wiki URL (https://nccommons.org)       |
+| `main_site`      | Main wiki URL (https://commons.wikimedia.org) |
+| `tool_folder`    | Tool path on Toolforge                        |
+| `gUserAgent`     | User agent string for API requests            |
+| `cookie_key`     | Defuse encryption key for cookies             |
 
 ## Dependencies
 
