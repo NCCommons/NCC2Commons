@@ -21,10 +21,10 @@ has shifted over time; **[A]**):
 ```
 ~/                      (=/data/project/ncc2commons)
 ├── www/python/
-│   ├── src/            # ← the Flask app (repo checkout or deploy copy)
-│   │   ├── app/…
-│   │   ├── wsgi.py     # must expose `application`
-│   │   └── toolinfo.json (or served via a route)
+│   ├── src/            # ← the Flask app: `main_app/` package + `app.py` (exposes `application`)
+│   │   ├── main_app/…  #   see 08 §8.1 for the full tree (database/ reserved = NEXT PLAN)
+│   │   ├── app.py      # WSGI entry: `application = create_app()`
+│   │   └── toolinfo.json (or served via a route — must be reachable at site root)
 │   └── venv/           # created/recreated by `webservice … start` from src/requirements.txt
 ├── confs/OAuthConfig.ini        # secrets (unchanged location)
 ├── tmp/ or scratch space        # temp downloads (NOT under www/)
@@ -33,7 +33,9 @@ has shifted over time; **[A]**):
 
 Startup: `webservice --backend=kubernetes python3.11 start` — the builder runs
 `pip install -r ~/www/python/src/requirements.txt` into `~/www/python/venv`, then uwsgi loads
-`wsgi.py:application`. Logs land in `~/uwsgi-web.log` (and `toolforge-jobs`/service logs);
+`src/app.py:application` (the Toolforge python webservice loads `app.wsgi`/`application` from
+`~/www/python/src` — name the entry accordingly or add a one-line `app.wsgi` shim importing it).
+Logs land in `~/uwsgi-web.log` (and `toolforge-jobs`/service logs);
 `print()`/logging to stderr is captured.
 
 Key constraints to respect:
