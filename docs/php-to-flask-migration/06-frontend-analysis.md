@@ -4,8 +4,8 @@
 
 | Page | File | Content | Notes |
 |---|---|---|---|
-| Main form | `ncc_to_c/index.php` | Card with: Title input (+autocomplete), **get files** button with spinner, Files textarea (10 rows), `start` submit | Submit button `disabled` when not logged in (server-rendered, `index.php:31`); a hidden `test` input is added when `?test` present; on localhost a demo Radiopaedia title is prefilled (`index.php:20-22`); if `title` was in the query string, `get_files()` auto-runs on load (`index.php:83`) |
-| Import progress | `ncc_to_c/up2.php` | Card with title link to nccommons, 4-column table (#, File, Status, Result), one row per file | Auto-start script (`do_files(); up_files();`) only when logged in or localhost (`up2.php:112-127`) |
+| Main form | `ncc_to_c/index.php` | Card with: Title input (+autocomplete), **get files** button with spinner, Files textarea (10 rows), `start` submit | Submit button `disabled` when not logged in (server-rendered, `index.php:28-29`); a hidden `test` input is added when `?test` present; on localhost a demo Radiopaedia title is prefilled (`index.php:19-21`); if `title` was in the query string, `get_files()` auto-runs on load (`index.php:77-82`) |
+| Import progress | `ncc_to_c/up2.php` | Card with title link to nccommons, 4-column table (#, File, Status, Result), one row per file | Auto-start script (`do_files(); up_files();`) only when logged in or localhost (`up2.php:109-121`) |
 | Legacy progress | `ncc_to_c/up.php` | Simpler variant of the above | Not linked; loads `up2.js` but has no auto-start — dead |
 | OAuth pages | `auth/login.php` (redirect + link text), `auth/callback.php` (plaintext links + identity echo), `auth/logout.php` (pure redirect) | Minimal HTML | Callback page briefly flashes ciphertext because `add_to_cookie()` echoes (helps.php:17) |
 | Test harness | `ncc_to_c/tests/test_text.php` | Raw form to run `make_file_text` | Dev-only |
@@ -60,7 +60,7 @@ Also: inline scripts in `index.php` (init autocomplete + conditional `get_files(
   cancelled; in practice `get_files()` runs and the page posts (observed behavior is a full page
   reload to `up2.php` with whatever files were in the textarea). **[V — quirky; preserve or fix
   consciously, see Open Question Q7]**
-- `up2.php` mutates the received list minimally: strips `|` characters (`up2.php:19`), splits on
+- `up2.php` mutates the received list minimally: strips `|` characters (`up2.php:18`), splits on
   `\n`, trims, skips empties, numbers rows.
 
 ## 6.6 Dynamic UI updates

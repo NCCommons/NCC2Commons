@@ -64,7 +64,7 @@ Duplicated PHP logic consolidated in Python:
 
 ## 9.4 Behavior-parity notes (subtle items the mapping must not lose)
 
-1. `up2.php:19` strips `|` from the files list **before** rendering — keep (prevents wikitext
+1. `up2.php:18` strips `|` from the files list **before** rendering — keep (prevents wikitext
    pipe injection into names).
 2. `username` cookie stored URL-encoded (`+`→space fix in `user_infos.php:14`) — irrelevant once
    session-based, but explains existing usernames containing spaces.
@@ -73,7 +73,7 @@ Duplicated PHP logic consolidated in Python:
    `ncc.js` reads it with `response.text()` so it works — keep body-as-text (optionally fix the
    header to `text/plain`; JS is unaffected).
 5. `text.php` transformations are order-sensitive (PD-medical check before category strip).
-6. Upload `comment` is the literal string `'comment'` from `up2.js:88` — keep or improve
+6. Upload `comment` is the literal string `'comment'` from `up2.js:80` — keep or improve
    consciously (visible on Commons!).
 7. The localhost branches (`$_SESSION['username']`, disabled-gate off, cdnjs-only) map to
    `DevConfig` behavior so local development still works without OAuth.

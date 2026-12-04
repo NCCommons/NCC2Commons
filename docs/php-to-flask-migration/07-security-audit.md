@@ -20,7 +20,7 @@ implementation must do — these fixes are requirements for
 | S7 | Medium | Temp downloads stored in web-served directory `public_html/files/` | `auth/upload.php:40-42` |
 | S8 | Medium | Open redirect on logout via `HTTP_REFERER` | `auth/logout.php:11-14` |
 | S9 | Medium | Encrypted cookie ciphertext echoed into HTML responses | `auth/helps.php:17` |
-| S10 | Medium | No server-side authorization on upload; `identify()` result ignored; UI-only gating | `auth/upload.php:26`, `index.php:31`, `up2.php:112` |
+| S10 | Medium | No server-side authorization on upload; `identify()` result ignored; UI-only gating | `auth/upload.php:26`, `index.php:28-29`, `up2.php:109` |
 | S11 | Medium | Temp-file cleanup skipped on all error paths → data remnant + disk exhaustion | `auth/upload.php:110-125` |
 | S12 | Low | User-triggerable verbose error display (`?test`) | `index.php:5-9`, `up2.php:5-9`, `auth.php:3-7`, `load.php:3-7` |
 | S13 | Low | Deprecated `FILTER_SANITIZE_STRING` used as if it were validation | `upload.php:62-63`, `api.php:89-90,133`, `apis/*.php` |
@@ -100,7 +100,7 @@ unserialization of user data).
 
 ### S6 — Unescaped `$username` from cookie (Medium)
 - **Where:** `header.php:16-19` `<span id='myusername'>$username</span>` and
-  `header.php:129` `<span id="user_name">$username</span>` — value from
+  `header.php:117` `<span id="user_name">$username</span>` — value from
   `get_from_cookie('username')`, which thanks to S4 can be attacker-provided plaintext.
   (`user_infos.php:echo_login()` does escape, but the active templates don't use it.)
 - **Impact:** self-XSS mostly (attacker sets own cookie), but combinable with CSRF/lure links;

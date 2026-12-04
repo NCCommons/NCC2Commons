@@ -91,8 +91,8 @@ Included by `ncc_to_c/header.php` on **every UI page**:
 cookies and calls `$client->identify($accessToken)` (line 26) but **ignores the result** — it never
 checks who the user is or whether identify succeeded; the effective check is that Commons rejects
 the OAuth signature if the token is invalid. The UI-level "gate" is cosmetic: the submit button is
-`disabled` when `$username == ''` (`index.php:31`) and the auto-start script is only emitted for
-non-empty username (`up2.php:112`). Any client can still call `auth.php?a=upload` directly. **[V]**
+`disabled` when `$username == ''` (`index.php:28-29`) and the auto-start script is only emitted for
+non-empty username (`up2.php:109`). Any client can still call `auth.php?a=upload` directly. **[V]**
 
 ### Step 6 — Logout ([`auth/logout.php`](../../public_html/auth/logout.php))
 

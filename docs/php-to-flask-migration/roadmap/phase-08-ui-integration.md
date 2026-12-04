@@ -18,12 +18,12 @@ exact DOM-contract parity.
      (autoescaped — parity with `htmlentities`), hidden `test` input when present, files textarea,
      disabled-submit login gate, spinner, init scripts (`get_files()` conditional + autocomplete).
    - `up2.html`: title card (escaped — fixes S5), row loop with ids `file_i/url_i/name_i/i/
-     error_i/success_i/new_i`, `|`-stripping of files server-side (parity with up2.php:19),
+     error_i/success_i/new_i`, `|`-stripping of files server-side (parity with up2.php:18),
      conditional auto-start script when logged in.
 2. Routes: `GET /`, `GET /ncc_to_c/` (+ alias `/ncc_to_c/index.php`), `POST /ncc_to_c/up2`
    (+ alias `up2.php`, also accept GET for bookmarked deep-links as PHP did).
 3. Statics: `helps/styles.css` → `static/css/`; JS from phase 7.
-4. DevConfig parity: localhost demo title prefill (index.php:20-22) behind `DEBUG` only.
+4. DevConfig parity: localhost demo title prefill (index.php:19-21) behind `DEBUG` only.
 
 ## Deliverables
 - Pixel/DOM-equivalent pages; screenshot diff vs PHP pages (phase-1 snapshots).

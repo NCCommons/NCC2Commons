@@ -55,7 +55,7 @@ Parameters built in `upload.php:73-79, 88-97, 104`:
 | `action` | `upload` |
 | `format` | `json` |
 | `filename` | user-supplied, `FILTER_SANITIZE_STRING`, may lack `File:` prefix |
-| `comment` | user-supplied (JS hard-codes the literal string `'comment'` — `up2.js:88`) |
+| `comment` | user-supplied (JS hard-codes the literal string `'comment'` — `up2.js:80`) |
 | `text` | transformed original description (F13) **only when routed via `ncc_to_c/auth.php`**; else `""` |
 | `file` | `new \CURLFile($tmp_file)` when `by != 'url'` (the active JS path always sends `by=file`) |
 | `url` | when `by == 'url'`: `"$main_site/$tool_folder/files/<tmp_name>"` — i.e. Commons is told to fetch the file **from the tool's own web server** (the temp download made public). The JS currently never uses this branch. **[V]** |
