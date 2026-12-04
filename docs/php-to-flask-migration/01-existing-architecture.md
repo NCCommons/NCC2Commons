@@ -18,7 +18,6 @@ NCC2Commons/
 ├── .lighttpd.conf                   # entirely commented out (no active rewrites)
 └── public_html/                     # == web root on Toolforge (~/www)
     ├── index.php                    # redirect → ncc_to_c/index.php
-    ├── oauth.php                    # LEGACY standalone "OAuth Hello World" demo (573 lines)
     ├── toolinfo.json                # Toolhub metadata
     ├── composer.json / composer.lock# mediawiki/oauthclient ^1.2, defuse/php-encryption ^2.4
     ├── vendor/                      # git-ignored except a stale autoload.php stub
@@ -29,12 +28,10 @@ NCC2Commons/
     │   ├── login.php  callback.php  logout.php
     │   ├── user_infos.php           # per-page auth state (reads cookies, sets $username)
     │   ├── upload.php               # THE upload endpoint (download → transform → Commons upload)
-    │   ├── api.php                  # LEGACY/broken JSON API (uses session tokens never set)
     │   └── index.php                # require load.php
     ├── ncc_to_c/                    # the actual tool UI ("NC Commons → Commons")
     │   ├── index.php                # main form page
     │   ├── up2.php                  # ACTIVE upload-progress page (POST target of index.php)
-    │   ├── up.php                   # LEGACY predecessor of up2.php
     │   ├── auth.php                 # per-folder OAuth entry: sets INIFILE, includes text.php + ../auth/load.php
     │   ├── header.php               # shared <head>/navbar/user-state include
     │   ├── text.php                 # make_file_text(): wikitext transformation for imports
@@ -77,13 +74,13 @@ There is **no framework and no central router**. Routing is a mix of:
    they derive `<repo>/confs/OAuthConfig_commons_new.ini` and `putenv("INIFILE=…")`.
    [`auth/config.php:7`](../../public_html/auth/config.php) then reads `$inifile = getenv('INIFILE')`
    and `parse_ini_file()`s it. **The active INI schema** is: `consumerKey, consumerSecret,
-   tool_domain, target_domain, source_site, main_site, tool_folder, gUserAgent, cookie_key`
+tool_domain, target_domain, source_site, main_site, tool_folder, gUserAgent, cookie_key`
    **[V config.php:24-42]**. The committed example
    [`confs/OAuthConfig.ini.example`](../../confs/OAuthConfig.ini.example) has been **updated by
    the maintainer** to this schema with real non-secret values (`main_site =
-   https://ncc2commons.toolforge.org`, `tool_domain = ncc2commons.toolforge.org`,
+https://ncc2commons.toolforge.org`, `tool_domain = ncc2commons.toolforge.org`,
    `target_domain = commons.wikimedia.org`, `source_site = nccommons.org`, `tool_folder =
-   ncc_to_c`, `gUserAgent = MediaWikiOAuthClient/1.0`) and redacted secrets — Q1 resolved, see
+ncc_to_c`, `gUserAgent = MediaWikiOAuthClient/1.0`) and redacted secrets — Q1 resolved, see
    [14 §14.2](14-recommendations-and-open-questions.md). (The old example schema
    `agent/consumerKey/consumerSecret/domain` matched only the since-deleted `oauth.php`.)
 
@@ -94,7 +91,6 @@ graph TD
     subgraph "ncc_to_c (UI)"
         IDX[ncc_to_c/index.php]
         UP2[ncc_to_c/up2.php]
-        UPL[ncc_to_c/up.php LEGACY]
         NAUTH[ncc_to_c/auth.php]
         HDR[ncc_to_c/header.php]
         TXT[ncc_to_c/text.php]
@@ -148,7 +144,7 @@ Key structural facts **[V]**:
   their own** (except `login.php`/`upload.php` → `config.php`); they rely on `load.php` having
   already included `helps.php` + `config.php` and on PHP globals
   (`$oauthUrl, $consumerKey, $consumerSecret, $gUserAgent, $apiUrl, $tool_domain, $main_site,
-  $tool_folder, $cookie_key, $source_site, $target_domain`).
+$tool_folder, $cookie_key, $source_site, $target_domain`).
 - `auth/upload.php:69-71` uses `if (function_exists('make_file_text'))` — the wikitext
   transformation only applies when the request came through **`ncc_to_c/auth.php`** (which requires
   `text.php` first). Hit via `/auth/index.php?a=upload`, the same endpoint uploads with **empty
@@ -209,23 +205,23 @@ sequenceDiagram
 
 ## 1.6 Shared configuration and utilities
 
-| Concern | Where | Notes |
-|---|---|---|
-| Secrets & domains | INI file via `INIFILE` env → `auth/config.php` | consumer key/secret, cookie key, `target_domain` (commons.wikimedia.org), `source_site` (nccommons.org), `main_site`, `tool_folder`, `tool_domain`, `gUserAgent` |
-| Cookie crypto | `auth/helps.php` + `defuse/php-encryption` | `add_to_cookie()` / `get_from_cookie()`; key from INI `cookie_key` (`Key::loadFromAsciiSafeString`) |
-| OAuth client | `mediawiki/oauthclient` `Client/ClientConfig/Consumer/Token` | constructed independently in `login.php`, `callback.php`, `upload.php`, `api.php` (4× duplicated) |
-| User state | `auth/user_infos.php` (included by `ncc_to_c/header.php`) | sets global `$username` from decrypted cookie; localhost uses `$_SESSION` instead |
-| UI chrome | `ncc_to_c/header.php` + `helps/header_nav.php` + `helps/darkmode.php` | Bootstrap 5.3.3 / jQuery 3.7.1 / jQuery-UI 1.13.2 / DataTables CSS+JS from CDN (DataTables JS is loaded but never used **[V]** — no `DataTable()` call anywhere) |
-| User agent | INI `gUserAgent`; hard-coded `NCC2Commons/1.0 (…)` in `apis/*.php` and JS headers | two different UA conventions |
+| Concern           | Where                                                                             | Notes                                                                                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Secrets & domains | INI file via `INIFILE` env → `auth/config.php`                                    | consumer key/secret, cookie key, `target_domain` (commons.wikimedia.org), `source_site` (nccommons.org), `main_site`, `tool_folder`, `tool_domain`, `gUserAgent` |
+| Cookie crypto     | `auth/helps.php` + `defuse/php-encryption`                                        | `add_to_cookie()` / `get_from_cookie()`; key from INI `cookie_key` (`Key::loadFromAsciiSafeString`)                                                              |
+| OAuth client      | `mediawiki/oauthclient` `Client/ClientConfig/Consumer/Token`                      | constructed independently in `login.php`, `callback.php`, `upload.php`, `api.php` (4× duplicated)                                                                |
+| User state        | `auth/user_infos.php` (included by `ncc_to_c/header.php`)                         | sets global `$username` from decrypted cookie; localhost uses `$_SESSION` instead                                                                                |
+| UI chrome         | `ncc_to_c/header.php` + `helps/header_nav.php` + `helps/darkmode.php`             | Bootstrap 5.3.3 / jQuery 3.7.1 / jQuery-UI 1.13.2 / DataTables CSS+JS from CDN (DataTables JS is loaded but never used **[V]** — no `DataTable()` call anywhere) |
+| User agent        | INI `gUserAgent`; hard-coded `NCC2Commons/1.0 (…)` in `apis/*.php` and JS headers | two different UA conventions                                                                                                                                     |
 
 ## 1.7 Active vs. legacy code classification **[V]**
 
-| Classification | Files |
-|---|---|
-| **Active core** | `index.php`, `ncc_to_c/{index,up2,auth,header,text,log}.php`, `ncc_to_c/apis/{get_text,get_img_info}.php`, `auth/{load,config,helps,login,callback,logout,user_infos,upload}.php`, `auth/index.php`, all `ncc_to_c/js/*` except dead functions, `helps/{header_nav,darkmode}.php`, `helps/{color-modes.js,styles.css}` |
-| **Legacy / dead** | `oauth.php` (Hello-World demo; multi-tool `SERVER_NAME` switch for mdwiki/nccroptool — copy-paste ancestor), `auth/api.php` (reads `$_SESSION['access_key']` which `callback.php` never writes — the session lines are commented out; also `unlink($tmp_file)` at line 124 can reference an undefined variable), `ncc_to_c/up.php` (not linked from anywhere; `index.php` posts to `up2.php`), `up2.js:save_it()` (posts to non-existent `save.php`, references `/mass/files/`), `helps/index.php` (empty), `load.php` actions `edit`/`userinfo` (target files missing), `.lighttpd.conf` (fully commented) |
-| **Dev/test tooling** | `ncc_to_c/tests/test_text.php` (manual browser harness for `make_file_text`), `generate-key.php` (CLI key generation), `jsconfig.json` |
-| **Metadata/CI** | `toolinfo.json`, `service.manifest`, `.coderabbit.yaml`, `.github/workflows/snorkell-auto-documentation.yml` |
+| Classification       | Files                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Active core**      | `index.php`, `ncc_to_c/{index,up2,auth,header,text,log}.php`, `ncc_to_c/apis/{get_text,get_img_info}.php`, `auth/{load,config,helps,login,callback,logout,user_infos,upload}.php`, `auth/index.php`, all `ncc_to_c/js/*` except dead functions, `helps/{header_nav,darkmode}.php`, `helps/{color-modes.js,styles.css}`                                                                                                                                                                                                                                                                                      |
+| **Legacy / dead**    | `oauth.php` (Hello-World demo; multi-tool `SERVER_NAME` switch for mdwiki/nccroptool — copy-paste ancestor), `auth/api.php` (reads `$_SESSION['access_key']` which `callback.php` never writes — the session lines are commented out; also `unlink($tmp_file)` at line 124 can reference an undefined variable), `ncc_to_c/up.php` (not linked from anywhere; `index.php` posts to `up2.php`), `up2.js:save_it()` (posts to non-existent `save.php`, references `/mass/files/`), `helps/index.php` (empty), `load.php` actions `edit`/`userinfo` (target files missing), `.lighttpd.conf` (fully commented) |
+| **Dev/test tooling** | `ncc_to_c/tests/test_text.php` (manual browser harness for `make_file_text`), `generate-key.php` (CLI key generation), `jsconfig.json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Metadata/CI**      | `toolinfo.json`, `service.manifest`, `.coderabbit.yaml`, `.github/workflows/snorkell-auto-documentation.yml`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 `vendor/` is git-ignored (`public_html/vendor/*/**`); only a stale `autoload.php` stub is committed
 and it requires `vendor/composer/autoload_real.php`, which is **not** in the repo — a fresh clone

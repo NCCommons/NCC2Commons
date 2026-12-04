@@ -12,7 +12,7 @@ include_once __DIR__ . '/config.php';
 
 function get_action($action)
 {
-    $allowedActions = ['login', 'logout', 'callback', 'index', 'userinfo', 'upload', 'user_infos'];
+    $allowedActions = ['login', 'logout', 'callback', 'index', 'upload'];
 
     if (!in_array($action, $allowedActions)) {
         // Handle error or redirect to a default action
@@ -31,3 +31,4 @@ $actionFile = get_action($action);
 include_once __DIR__ . "/" . $actionFile . '.php';
 
 // exit;
+

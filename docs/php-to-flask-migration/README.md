@@ -18,7 +18,7 @@
 
 ## 1. Executive Summary
 
-**NCC2Commons** is a small Wikimedia Toolforge web tool (author: *Mr. Ibrahem*) that imports files
+**NCC2Commons** is a small Wikimedia Toolforge web tool (author: _Mr. Ibrahem_) that imports files
 from **NC Commons** (`nccommons.org`, a MediaWiki site) into **Wikimedia Commons**
 (`commons.wikimedia.org`) using the authenticated user's **MediaWiki OAuth 1.0a** identity.
 
@@ -37,15 +37,15 @@ from **NC Commons** (`nccommons.org`, a MediaWiki site) into **Wikimedia Commons
    renders a status table, logs the job to `jobs/<uniqid>.json`
    ([`ncc_to_c/log.php`](../../public_html/ncc_to_c/log.php)), and starts a **fully client-driven
    upload loop**:
-   - [`js/info.js`](../../public_html/ncc_to_c/js/info.js) resolves each file's real image URL on
-     nccommons.org via [`ncc_to_c/apis/get_img_info.php`](../../public_html/ncc_to_c/apis/get_img_info.php).
-   - [`js/up2.js`](../../public_html/ncc_to_c/js/up2.js) then calls, per file,
-     `auth.php?a=upload&by=file&filename=…&url=<image URL>` which routes to
-     [`auth/upload.php`](../../public_html/auth/upload.php).
-   - `auth/upload.php` downloads the image into `public_html/files/`, fetches the original file
-     wikitext from nccommons and transforms it ([`ncc_to_c/text.php`](../../public_html/ncc_to_c/text.php):
-     source link injection, `{{PD-medical}}` handling, category rewrite), obtains a Commons CSRF
-     token, and performs an OAuth-signed `action=upload` multipart POST to the Commons API.
+    - [`js/info.js`](../../public_html/ncc_to_c/js/info.js) resolves each file's real image URL on
+      nccommons.org via [`ncc_to_c/apis/get_img_info.php`](../../public_html/ncc_to_c/apis/get_img_info.php).
+    - [`js/up2.js`](../../public_html/ncc_to_c/js/up2.js) then calls, per file,
+      `auth.php?a=upload&by=file&filename=…&url=<image URL>` which routes to
+      [`auth/upload.php`](../../public_html/auth/upload.php).
+    - `auth/upload.php` downloads the image into `public_html/files/`, fetches the original file
+      wikitext from nccommons and transforms it ([`ncc_to_c/text.php`](../../public_html/ncc_to_c/text.php):
+      source link injection, `{{PD-medical}}` handling, category rewrite), obtains a Commons CSRF
+      token, and performs an OAuth-signed `action=upload` multipart POST to the Commons API.
 4. Results (Success / warnings / errors) are rendered per row by the JS.
 
 ### Codebase size and condition
@@ -86,43 +86,42 @@ carried into the Python implementation; see [07-security-audit.md](07-security-a
 
 ## 2. Document Map
 
-| # | Document | Contents |
-|---|----------|----------|
-| — | **README.md** (this file) | Executive summary, project overview, navigation |
-| 1 | [Existing Application Architecture](01-existing-architecture.md) | Entry points, request routing, include graph, request-flow diagrams, sync/async model |
-| 2 | [Functional Inventory](02-functional-inventory.md) | Feature-by-feature table: entry points, params, outputs, auth, external services; active vs. legacy code |
-| 3 | [Authentication & OAuth Analysis](03-authentication-oauth.md) | OAuth 1.0a flow, cookie encryption, identity, Python alternatives (`requests-oauthlib` etc.) |
-| 4 | [MediaWiki API Integration](04-mediawiki-api-integration.md) | Every API call: endpoints, actions, signing, CSRF tokens, response handling |
-| 5 | [File Processing & Upload Workflow](05-file-upload-workflow.md) | Full file lifecycle: select → validate → download → transform → upload → cleanup |
-| 6 | [Frontend Analysis](06-frontend-analysis.md) | HTML/JS/CSS inventory, AJAX contract, what can be preserved unchanged |
-| 7 | [Security Audit](07-security-audit.md) | Findings with severity, file/line references, impact, mitigations |
-| 8 | [Proposed Flask Architecture](08-proposed-flask-architecture.md) | Blueprints, services, app factory, config, sessions, error handling, logging |
-| 9 | [PHP → Python Migration Mapping](09-php-to-python-mapping.md) | File-by-file mapping table with complexity ratings; preserved frontend assets |
-| 10 | [Python Dependencies](10-python-dependencies.md) | Library choices, justification, essential vs. optional |
-| 11 | [Toolforge Deployment Plan](11-toolforge-deployment.md) | Current vs. target webservice config, WSGI entry, env vars, paths, limits |
-| 12 | [Testing Strategy](12-testing-strategy.md) | Test architecture, categories, functional-equivalence acceptance criteria |
-| 13 | [Risk Assessment](13-risk-assessment.md) | Migration risks: impact, likelihood, mitigations |
-| 14 | [Recommendations, Open Questions & Readiness](14-recommendations-and-open-questions.md) | Technical recommendations, unknowns, final migration-readiness verdict |
-| 15 | [NEXT PLAN — Database-Backed Token Storage](15-next-plan-database-token-storage.md) | **Post-migration plan (not in phases 1-11):** `database/` package, `UserRecord`/`UserTokenRecord` models, ToolsDB backend, encrypted-token-at-rest review |
-| R | [Migration Roadmap](roadmap/README.md) | 11 phases, each in its own document with objectives, tasks, acceptance criteria |
-| — | [External second opinion](../grok-plan.md) | Independent assessment (`docs/grok-plan.md`, truncated at §14); corroborates the OAuth/upload risk ranking — its staging-tool and recorded-fixture suggestions are folded into [phase 1](roadmap/phase-01-analysis-baseline.md) and [phase 10](roadmap/phase-10-toolforge-deployment.md) |
+| #   | Document                                                                                | Contents                                                                                                                                                  |
+| --- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| —   | **README.md** (this file)                                                               | Executive summary, project overview, navigation                                                                                                           |
+| 1   | [Existing Application Architecture](01-existing-architecture.md)                        | Entry points, request routing, include graph, request-flow diagrams, sync/async model                                                                     |
+| 2   | [Functional Inventory](02-functional-inventory.md)                                      | Feature-by-feature table: entry points, params, outputs, auth, external services; active vs. legacy code                                                  |
+| 3   | [Authentication & OAuth Analysis](03-authentication-oauth.md)                           | OAuth 1.0a flow, cookie encryption, identity, Python alternatives (`requests-oauthlib` etc.)                                                              |
+| 4   | [MediaWiki API Integration](04-mediawiki-api-integration.md)                            | Every API call: endpoints, actions, signing, CSRF tokens, response handling                                                                               |
+| 5   | [File Processing & Upload Workflow](05-file-upload-workflow.md)                         | Full file lifecycle: select → validate → download → transform → upload → cleanup                                                                          |
+| 6   | [Frontend Analysis](06-frontend-analysis.md)                                            | HTML/JS/CSS inventory, AJAX contract, what can be preserved unchanged                                                                                     |
+| 7   | [Security Audit](07-security-audit.md)                                                  | Findings with severity, file/line references, impact, mitigations                                                                                         |
+| 8   | [Proposed Flask Architecture](08-proposed-flask-architecture.md)                        | Blueprints, services, app factory, config, sessions, error handling, logging                                                                              |
+| 9   | [PHP → Python Migration Mapping](09-php-to-python-mapping.md)                           | File-by-file mapping table with complexity ratings; preserved frontend assets                                                                             |
+| 10  | [Python Dependencies](10-python-dependencies.md)                                        | Library choices, justification, essential vs. optional                                                                                                    |
+| 11  | [Toolforge Deployment Plan](11-toolforge-deployment.md)                                 | Current vs. target webservice config, WSGI entry, env vars, paths, limits                                                                                 |
+| 12  | [Testing Strategy](12-testing-strategy.md)                                              | Test architecture, categories, functional-equivalence acceptance criteria                                                                                 |
+| 13  | [Risk Assessment](13-risk-assessment.md)                                                | Migration risks: impact, likelihood, mitigations                                                                                                          |
+| 14  | [Recommendations, Open Questions & Readiness](14-recommendations-and-open-questions.md) | Technical recommendations, unknowns, final migration-readiness verdict                                                                                    |
+| 15  | [NEXT PLAN — Database-Backed Token Storage](15-next-plan-database-token-storage.md)     | **Post-migration plan (not in phases 1-11):** `database/` package, `UserRecord`/`UserTokenRecord` models, ToolsDB backend, encrypted-token-at-rest review |
+| R   | [Migration Roadmap](roadmap/README.md)                                                  | 11 phases, each in its own document with objectives, tasks, acceptance criteria                                                                           |
 
 ### Roadmap phases
 
-| Phase | Document | Complexity |
-|-------|----------|------------|
-| 1. Repository analysis & baseline documentation | [phase-01-analysis-baseline.md](roadmap/phase-01-analysis-baseline.md) | Low (completed by this doc set) |
-| 2. Python project foundation & Flask configuration | [phase-02-flask-foundation.md](roadmap/phase-02-flask-foundation.md) | Low |
-| 3. Wikimedia OAuth implementation | [phase-03-oauth.md](roadmap/phase-03-oauth.md) | High |
-| 4. MediaWiki API service | [phase-04-mediawiki-service.md](roadmap/phase-04-mediawiki-service.md) | Medium |
-| 5. File download & processing services | [phase-05-download-processing.md](roadmap/phase-05-download-processing.md) | Medium |
-| 6. File upload functionality | [phase-06-upload.md](roadmap/phase-06-upload.md) | High |
-| 7. API routes & frontend integration | [phase-07-api-frontend.md](roadmap/phase-07-api-frontend.md) | Medium |
-| 8. User interface integration | [phase-08-ui-integration.md](roadmap/phase-08-ui-integration.md) | Low |
-| 9. Testing & security hardening | [phase-09-testing-hardening.md](roadmap/phase-09-testing-hardening.md) | Medium |
-| 10. Toolforge deployment | [phase-10-toolforge-deployment.md](roadmap/phase-10-toolforge-deployment.md) | Medium |
-| 11. Production validation & PHP retirement | [phase-11-production-validation.md](roadmap/phase-11-production-validation.md) | Medium |
-| **NEXT PLAN** (after phase 11, not part of the first migration): DB-backed user/token storage | [15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md) | Medium |
+| Phase                                                                                         | Document                                                                         | Complexity                      |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------- |
+| 1. Repository analysis & baseline documentation                                               | [phase-01-analysis-baseline.md](roadmap/phase-01-analysis-baseline.md)           | Low (completed by this doc set) |
+| 2. Python project foundation & Flask configuration                                            | [phase-02-flask-foundation.md](roadmap/phase-02-flask-foundation.md)             | Low                             |
+| 3. Wikimedia OAuth implementation                                                             | [phase-03-oauth.md](roadmap/phase-03-oauth.md)                                   | High                            |
+| 4. MediaWiki API service                                                                      | [phase-04-mediawiki-service.md](roadmap/phase-04-mediawiki-service.md)           | Medium                          |
+| 5. File download & processing services                                                        | [phase-05-download-processing.md](roadmap/phase-05-download-processing.md)       | Medium                          |
+| 6. File upload functionality                                                                  | [phase-06-upload.md](roadmap/phase-06-upload.md)                                 | High                            |
+| 7. API routes & frontend integration                                                          | [phase-07-api-frontend.md](roadmap/phase-07-api-frontend.md)                     | Medium                          |
+| 8. User interface integration                                                                 | [phase-08-ui-integration.md](roadmap/phase-08-ui-integration.md)                 | Low                             |
+| 9. Testing & security hardening                                                               | [phase-09-testing-hardening.md](roadmap/phase-09-testing-hardening.md)           | Medium                          |
+| 10. Toolforge deployment                                                                      | [phase-10-toolforge-deployment.md](roadmap/phase-10-toolforge-deployment.md)     | Medium                          |
+| 11. Production validation & PHP retirement                                                    | [phase-11-production-validation.md](roadmap/phase-11-production-validation.md)   | Medium                          |
+| **NEXT PLAN** (after phase 11, not part of the first migration): DB-backed user/token storage | [15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md) | Medium                          |
 
 ---
 
@@ -130,9 +129,9 @@ carried into the Python implementation; see [07-security-audit.md](07-security-a
 
 Throughout this documentation:
 
-- **[V]** = *Verified finding*, directly traceable to source code (file + line references given).
-- **[A]** = *Assumption/inference* — reasonable but not provable from the repository alone.
-- **[R]** = *Recommendation* — a proposed change, explicitly justified.
+- **[V]** = _Verified finding_, directly traceable to source code (file + line references given).
+- **[A]** = _Assumption/inference_ — reasonable but not provable from the repository alone.
+- **[R]** = _Recommendation_ — a proposed change, explicitly justified.
 - Items that cannot be established from the repository are listed as **open questions** in
   [14-recommendations-and-open-questions.md](14-recommendations-and-open-questions.md).
 

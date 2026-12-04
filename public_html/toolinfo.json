@@ -1,7 +1,13 @@
 {
-        "name" : "NCC2Commons",
-        "description" : "Tool to import files from NCCommons to Commons.",
-        "url" : "https://ncc2commons.toolforge.org/",
-        "keywords" : "commons, nccommons",
-        "author" : "Mr. Ibrahem"
+	"name": "NCC2Commons",
+	"description": "Tool to import files from NCCommons to Commons.",
+	"url": "https://ncc2commons.toolforge.org/",
+	"keywords": "commons, nccommons",
+	"author": [
+		{
+			"name": "Ibrahem Qasim",
+			"wiki_username": "Mr. Ibrahem",
+			"developer_username": "MrIbrahem"
+		}
+	]
 }

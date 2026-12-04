@@ -6,10 +6,11 @@ if (isset($_REQUEST['test']) || $_SERVER['SERVER_NAME'] == 'localhost') {
     ini_set('display_errors', 1);
     ini_set('display_startup_errors', 1);
     error_reporting(E_ALL);
-};
+}
+;
 require('header.php');
 $start = $_REQUEST['start'] ?? '';
-$test  = $_REQUEST['test'] ?? '';
+$test = $_REQUEST['test'] ?? '';
 $title = $_REQUEST['title'] ?? '';
 $files = $_REQUEST['files'] ?? '';
 
@@ -20,7 +21,7 @@ if ($title == '' && $_SERVER['SERVER_NAME'] == 'localhost') {
     $title = 'Radiopaedia case "Malignant" anomalous interarterial course of the right coronary artery id: 172209 study: 139098';
 }
 
-$title_d  = htmlentities($title);
+$title_d = htmlentities($title);
 //---
 $login_sp = '';
 $start_disabled = '';
