@@ -2,60 +2,120 @@
 
 Design goals **[R]**: (1) preserve every active user-facing behavior listed in
 [02-functional-inventory.md](02-functional-inventory.md); (2) fix the High/Medium security findings
-from [07-security-audit.md](07-security-audit.md); (3) keep the app small — **no database exists, so
-no repository layer, ORM, or migrations are introduced** (the structure proposed in the task brief
-is deliberately trimmed to avoid overengineering); (4) run natively on Toolforge's Python
-webservice.
+from [07-security-audit.md](07-security-audit.md); (3) keep the first migration lean — **the
+initial phases introduce no ORM/database**; the reserved `database/` package (DB-backed token
+storage) is explicitly a **next-plan** item delivered after the PHP retirement
+([15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md));
+(4) run natively on Toolforge's Python webservice.
 
 ## 8.1 Project layout
 
+Adopted layout (maintainer-proposed, 2026-12). `www/` maps to `~/www/python/` on Toolforge.
+**The `database/` package is reserved for the NEXT PLAN (DB-backed token storage) and is explicitly
+out of scope for migration phases 1-11** — see
+[15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md).
+
 ```
-ncc2commons/                      # repo root (replaces public_html layout)
-├── app/
-│   ├── __init__.py               # create_app() application factory
-│   ├── config.py                 # Config classes: reads env + INI (confs/OAuthConfig.ini)
-│   ├── extensions.py             # session/csrf/logging singletons (CSRFProtect, etc.)
-│   ├── blueprints/
-│   │   ├── main/                 # pages: /, /ncc_to_c/, /ncc_to_c/up2
-│   │   │   ├── routes.py
-│   │   │   └── templates/        # index.html, up2.html, _header.html, _navbar.html
-│   │   ├── auth/                 # OAuth: /auth/login /auth/callback /auth/logout
-│   │   │   └── routes.py
-│   │   └── api/                  # JSON: /api/get_text /api/get_img_info /api/upload
-│   │       └── routes.py
-│   ├── services/
-│   │   ├── oauth_service.py      # OAuth1Session lifecycle + identify (JWT)
-│   │   ├── mediawiki_service.py  # signed API calls, CSRF token, upload, query proxies
-│   │   ├── download_service.py   # validated, streamed remote-file download
-│   │   ├── filetext_service.py   # port of ncc_to_c/text.php make_file_text()
-│   │   └── joblog_service.py     # port of log.php log_files_to_json()
-│   ├── utils/
-│   │   ├── security.py           # login_required decorator, title validation, url allowlist
-│   │   └── cdn.py                # port of header.php get_host() health check
-│   └── static/                   # js/ (ported), css/ (helps/styles.css, color-modes.js)
-├── tests/                        # see 12-testing-strategy.md
-├── confs/OAuthConfig.ini.example # updated schema (documented)
-├── wsgi.py                       # `from app import create_app; application = create_app()`
+www/                                   # == ~/www/python on Toolforge
+├── src/
+│   ├── main_app/
+│   │   ├── __init__.py                # create_app() application factory
+│   │   ├── blueprints/
+│   │   │   ├── __init__.py
+│   │   │   ├── blueprints_factory.py  # registers main/auth/api blueprints on the app
+│   │   │   ├── main/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── routes.py          # /, /ncc_to_c/, /ncc_to_c/up2 (+ .php aliases)
+│   │   │   │   └── templates/
+│   │   │   │       ├── index.html
+│   │   │   │       ├── up2.html
+│   │   │   │       ├── _header.html
+│   │   │   │       └── _navbar.html
+│   │   │   ├── auth/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── routes.py          # /auth/login /auth/callback /auth/logout (+ aliases)
+│   │   │   └── api/
+│   │   │       ├── __init__.py
+│   │   │       └── routes.py          # /api/get_text /api/get_img_info /api/upload /healthz
+│   │   ├── database/                  # ── NEXT PLAN (phase 12) — NOT in the first migration ──
+│   │   │   ├── models/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py            # Model base + TimestampMixin
+│   │   │   │   └── users.py           # UserRecord / UserTokenRecord (SQLAlchemy 2.0)
+│   │   │   ├── services/
+│   │   │   │   ├── __init__.py
+│   │   │   │   └── crud_service.py    # user/token persistence operations
+│   │   │   ├── __init__.py
+│   │   │   ├── db_builder.py          # engine/session factory (ToolsDB MariaDB)
+│   │   │   └── exceptions.py
+│   │   ├── config/
+│   │   │   ├── __init__.py
+│   │   │   └── settings.py            # Config classes: env + INI (confs/OAuthConfig.ini)
+│   │   ├── core/
+│   │   │   ├── __init__.py
+│   │   │   ├── extensions.py          # CSRFProtect, logging, session policy singletons
+│   │   │   ├── crypto.py              # Fernet helpers (secret generation; DB field encryption in next plan)
+│   │   │   └── cookies/
+│   │   │       ├── __init__.py
+│   │   │       └── signing.py         # signed-cookie helpers (only if Q5 fallback cookie mode is kept)
+│   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── auth/
+│   │   │   │   └── __init__.py        # auth-domain service seams (session/token access layer;
+│   │   │   │                          #   in phase 1-11 backed by Flask session, in next plan by database/)
+│   │   │   ├── oauth_service.py       # OAuth1Session lifecycle + identify (JWT)
+│   │   │   ├── mediawiki_service.py   # signed API calls, CSRF token, upload, query proxies
+│   │   │   ├── download_service.py    # validated, streamed remote-file download
+│   │   │   ├── filetext_service.py    # port of ncc_to_c/text.php make_file_text()
+│   │   │   └── joblog_service.py      # port of log.php log_files_to_json()
+│   │   ├── decorators/
+│   │   │   ├── __init__.py
+│   │   │   └── auth_decorators.py     # login_required (reads services/auth seam)
+│   │   ├── utils/
+│   │   │   ├── __init__.py
+│   │   │   ├── security.py            # filename/title validation, URL allowlist
+│   │   │   └── cdn.py                 # port of header.php get_host() health check
+│   │   ├── static/
+│   │   │   ├── css/                   # helps/styles.css
+│   │   │   ├── js/                    # ncc.js, info.js, up2.js (POST+CSRF), auto_comp.js, color-modes.js
+│   │   │   ├── favicon.ico
+│   │   │   └── toolinfo.json          # NOTE: must ALSO be served at site root /toolinfo.json (route or copy)
+│   │   └── templates/
+│   │       └── index.html             # app-level fallback/root template (blueprint templates take precedence)
+│   ├── app.py                         # WSGI entry: `application = create_app()`
+│   └── uwsgi.ini                      # local/custom uwsgi runs; on Toolforge the python webservice
+│                                      #   supplies its own ini — keep app.py importable as `application`
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── conftest.py
+├── confs/
+│   └── OAuthConfig.ini.example        # real non-secret values; secrets stay server-side only
+├── docs/
 ├── requirements.txt
-├── service.manifest              # regenerated for python webservice
+├── service.manifest                   # regenerated by `webservice … python3.11 start`
 └── README.md
 ```
 
-Deviations from the brief's suggested tree, justified:
-- **No `repositories/`** — no persistent data model exists.
-- **No separate `upload/` blueprint** — upload is one JSON endpoint; it lives in `api/` with the
-  logic in `services/`. Splitting further would fragment a 2,400-line app.
-- `download_service.py` and `filetext_service.py` replace the brief's `file_service.py` /
-  `upload_service.py` split because that mirrors the actual PHP responsibilities
-  (`downloadFile()` vs `make_file_text()` vs the `action=upload` call, which belongs to
-  `mediawiki_service`).
+Layout notes vs. the earlier draft in this document's first revision:
+- `app/` → `src/main_app/`; `config.py` → `config/settings.py`; `extensions.py` →
+  `core/extensions.py`; `wsgi.py` → `src/app.py` (+ optional `uwsgi.ini`).
+- New seams that make the next plan drop-in: `services/auth/` (token access abstraction —
+  session-backed now, DB-backed later), `decorators/auth_decorators.py`, `core/crypto.py`,
+  `core/cookies/signing.py`, `blueprints/blueprints_factory.py`.
+- **`database/` is scaffolding-only in phases 1-11**: the package exists (empty `__init__.py`s at
+  most) so the tree is stable, but no SQLAlchemy dependency is installed and no code imports it.
+  It becomes active in the next plan
+  ([15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md)).
+- `static/toolinfo.json`: Toolhub fetches `https://ncc2commons.toolforge.org/toolinfo.json` (site
+  root) — add a route or deploy copy; a `/static/`-only location is not sufficient.
 
 ## 8.2 Module responsibilities & PHP lineage
 
 | Module | Replaces (PHP) | Responsibilities | Key dependencies |
 |---|---|---|---|
-| `app/__init__.py` `create_app()` | implicit per-script bootstrap (`load.php`, `config.php` includes) | Factory: load config, init extensions, register blueprints, error handlers, logging, CSP/session cookie policy | Flask |
-| `app/config.py` | `auth/config.php` (INI parsing, URL derivation) | `Config.from_ini(path)` — consumer key/secret, source/target domains, main_site, tool paths, cookie/Fernet key, user agent; `DevConfig`/`ProdConfig`/`TestConfig` subclasses; env override via `python-dotenv` locally | configparser, python-dotenv |
+| `src/main_app/__init__.py` `create_app()` | implicit per-script bootstrap (`load.php`, `config.php` includes) | Factory: load config, init `core/extensions.py`, register blueprints via `blueprints/blueprints_factory.py`, error handlers, logging, CSP/session cookie policy | Flask |
+| `main_app/config/settings.py` | `auth/config.php` (INI parsing, URL derivation) | `Config.from_ini(path)` — consumer key/secret, source/target domains, main_site, tool paths, secret/Fernet key, user agent; `DevConfig`/`ProdConfig`/`TestConfig` subclasses; env override via `python-dotenv` locally | configparser, python-dotenv |
 | `blueprints/main` | `index.php`, `ncc_to_c/index.php`, `ncc_to_c/up2.php`, `ncc_to_c/header.php`, `helps/header_nav.php`, `helps/darkmode.php` | Render form page & progress table with identical DOM ids; job logging hook; keep legacy alias routes (`/ncc_to_c/index.php`, `/ncc_to_c/up2.php`) during transition | Jinja2 templates, `joblog_service`, `utils/cdn` |
 | `blueprints/auth` | `auth/load.php` dispatch for `login/callback/logout`, `auth/login.php`, `auth/callback.php`, `auth/logout.php`, `auth/user_infos.php` | OAuth initiation (with `state`), callback (verifier + state check, `identify()` → verified username into server-side session), logout (fixed redirect, session clear) | `oauth_service` |
 | `blueprints/api` | `ncc_to_c/apis/get_text.php`, `ncc_to_c/apis/get_img_info.php`, `auth/upload.php` | `GET /api/get_text`, `GET /api/get_img_info` (public proxies, same JSON/text shapes), `POST /api/upload` (CSRF + login required; orchestrates download → text → upload) | `mediawiki_service`, `download_service`, `filetext_service` |
@@ -64,9 +124,11 @@ Deviations from the brief's suggested tree, justified:
 | `services/download_service.py` | `downloadFile()` in `upload.php`/`api.php` | `download(url) -> temp path`: https + host allowlist (`nccommons.org`), redirect re-validation, streamed to `tempfile` **outside web root**, max-bytes cap, magic-byte/extension check | requests, tempfile |
 | `services/filetext_service.py` | `ncc_to_c/text.php` | `make_file_text(filename)`: exact port of the 6 transformations (source-link injection, PD-medical, category strip/append) — frozen by golden tests | `mediawiki_service.raw_text` |
 | `services/joblog_service.py` | `ncc_to_c/log.php` | `log_files_to_json(title, files)` → JSON file under a data dir (not web-served), with size cap/retention policy | — |
-| `utils/security.py` | scattered ad-hoc checks | `login_required` (session token presence + verified username), `validate_filename()` (MediaWiki title rules), `validate_url()` allowlist | — |
+| `decorators/auth_decorators.py` + `utils/security.py` | scattered ad-hoc checks | `login_required` (session token presence + verified username; reads the `services/auth` seam so the next plan's DB-backed tokens drop in without touching routes), `validate_filename()` (MediaWiki title rules), `validate_url()` allowlist | — |
+| `services/auth/` (seam) | `helps.php` get/add_to_cookie role | Single access layer for "current user's tokens + username": session-backed in phases 1-11; DB-backed (`database/services/crud_service.py`) in the next plan | — |
+| `core/crypto.py`, `core/cookies/signing.py` | `defuse/php-encryption` usage | Fernet key handling for `SECRET_KEY`/field encryption; signed-cookie helpers only used if the Q5 fallback cookie mode is kept | cryptography (only if used) |
 | `utils/cdn.py` | `header.php:get_host()` | Cached CDN base-URL health check (WMF tools-static → cdnjs fallback), cached per-process with TTL instead of per-request static | requests |
-| `wsgi.py` | lighttpd+php handler | `application = create_app()` for Toolforge's uwsgi/python webservice | — |
+| `src/app.py` (+ optional `uwsgi.ini`) | lighttpd+php handler | `application = create_app()` for Toolforge's uwsgi/python webservice (Toolforge supplies its own uwsgi ini; `app.py` must expose `application`) | — |
 | `static/js/*` | `ncc_to_c/js/*` | `ncc.js`, `info.js`, `auto_comp.js` unchanged (endpoint aliases); `up2.js` modified only for POST+CSRF and dead-code removal | jQuery (CDN) |
 
 ## 8.3 Architecture components — adopt / reject
@@ -77,8 +139,8 @@ Deviations from the brief's suggested tree, justified:
 | **Blueprints (main/auth/api)** | Adopt | Mirrors the existing PHP folder split (`ncc_to_c/`, `auth/`, `apis/`) 1:1, easing the mapping review |
 | **Config classes + env** | Adopt | INI file kept as source of truth on Toolforge (`INIFILE` env, same as today) with env-var overrides; `python-dotenv` for local dev |
 | **Service layer** | Adopt (thin) | Four genuinely distinct responsibilities already exist in PHP; services make them unit-testable without HTTP |
-| **Repository layer / DB** | **Reject** | Nothing persistent beyond append-only job logs; files suffice. Adding SQLAlchemy would be pure overengineering |
-| **Flask server-side session** | Adopt | Replaces Defuse cookies; tokens never client-side (fixes S4/S9). Signed cookie session (`SECRET_KEY` from INI/env) is enough — data is tiny (<4 KB). If 2-year remember-me is a hard requirement (Open Question Q5), add Flask-Session with filesystem backend instead |
+| **Repository layer / DB** | **Defer — NEXT PLAN** | Not needed for behavior parity (phases 1-11 keep tokens in the signed Flask session). The `database/` package is reserved in the tree for DB-backed user/token storage (UserRecord/UserTokenRecord), which permanently replaces the 2-year encrypted-cookie pattern and answers Q5/R2. Design: [15-next-plan-database-token-storage.md](15-next-plan-database-token-storage.md) |
+| **Flask server-side session** | Adopt (phases 1-11) | Replaces Defuse cookies; tokens never client-side (fixes S4/S9). Signed cookie session (`SECRET_KEY` from INI/env) is enough — data is tiny (<4 KB). **Next plan:** move token persistence into `database/` (see [15](15-next-plan-database-token-storage.md)) so sessions hold only a `user_id` reference |
 | **Flask-Login** | **Reject** | Auth state is "does the session hold an access token + verified username" — a 10-line decorator; Flask-Login adds a user-loader abstraction with no user store behind it |
 | **Flask-WTF (CSRFProtect only)** | Adopt | Fixes S2. Full WTForms not needed (forms are trivial and JS-driven) |
 | **Celery/RQ background queue** | **Reject (for now)** | The current UX is a client-driven sequential loop; parity doesn't need a queue. If server-side batch upload is later desired (the `jobs/` hint), revisit — Toolforge supports `toolforge-jobs` for such workers |
@@ -143,7 +205,7 @@ from the filename via the same imageinfo call the browser already made (kills S1
 behavior). If strict wire-parity is demanded in phase 7, accept `url` but validate it against the
 allowlist.
 
-## 8.6 Configuration model (`app/config.py`)
+## 8.6 Configuration model (`main_app/config/settings.py`)
 
 ```
 class Config:                      # values ← INI (INIFILE env) with ENV overrides
