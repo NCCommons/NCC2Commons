@@ -468,3 +468,32 @@ Do not modify the repository.
 Do not begin implementation.
 
 The only deliverable for this task is a comprehensive, technically detailed migration assessment and an actionable PHP-to-Python Flask migration plan.
+
+
+Documentation Output and Organization
+
+Save the complete analysis report in a new dedicated directory inside the project's existing "docs/" directory. Do not place the entire report in a single Markdown file.
+
+Organize the documentation into a clear, navigable structure:
+
+- "docs/<migration-directory>/README.md" — The main entry point. Provide an overview of the project, the purpose and scope of the PHP-to-Python/Flask migration, the overall architecture vision, and a concise summary of the findings. Include links to all documentation files and migration phases.
+- Architecture and project analysis — Separate documents describing the existing PHP architecture, application components, request flows, dependencies, and proposed Flask architecture.
+- Migration assessment — Documents covering the PHP-to-Python file mapping, feature parity requirements, compatibility considerations, and migration complexity.
+- Security assessment — A dedicated document detailing identified vulnerabilities, security concerns, and recommended mitigations.
+- Deployment and infrastructure — Documentation covering Toolforge compatibility, runtime requirements, configuration, environment variables, and deployment strategy.
+- Testing strategy — A document describing the proposed test architecture, test categories, coverage requirements, and validation approach.
+- Migration roadmap — Separate documents for the migration phases, with each phase specifying its objectives, scope, tasks, dependencies, acceptance criteria, and expected deliverables.
+- Risk assessment — A document listing migration risks, their impact, likelihood, and mitigation strategies.
+
+Requirements:
+
+1. Use descriptive filenames and maintain a logical directory structure.
+2. Make "README.md" the central navigation page, with relative Markdown links to every document and phase.
+3. Keep documents focused and avoid duplicating the same content across multiple files.
+4. Ensure that all links between documentation files work correctly.
+5. Include diagrams and tables where they improve clarity.
+6. Clearly distinguish verified findings from assumptions and recommendations.
+7. Do not modify application source code as part of this documentation task.
+8. The documentation must be detailed enough to serve as the reference specification for a future, separately executed migration.
+
+
