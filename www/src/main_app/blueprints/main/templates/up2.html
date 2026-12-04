@@ -1,0 +1,79 @@
+{% extends "_base.html" %}
+{# Port of ncc_to_c/up2.php (F6).  DOM-contract parity: row ids
+   file_i/url_i/name_i/i/error_i/success_i/new_i consumed by info.js/up2.js.
+   The title is autoescaped (fixes S5 — up2.php:80 printed it raw). #}
+{% block content %}
+    <div class="card">
+        <div class="card-header aligncenter" style="font-weight:bold;">
+            <h3>NCC2Commons</h3>
+            <span id='login_sp'>{% if not username %}You are not authenticated, Go to this URL to authorize this tool: <a href="{{ url_for('auth.login_alias', a='login') }}">Login</a>{% endif %}</span>
+        </div>
+        <div class="card-body">
+            <div class="card-title">
+                Title:
+                <a href="https://{{ source_site }}/wiki/{{ title }}" target="_blank">{{ title }}</a>
+            </div>
+            <table class='sortable table table-striped' id='result'>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>File</th>
+                        <th>Status</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>
+                            <span class="files" id="file_{{ row.i }}">{{ row.i }}</span>
+                        </td>
+                        <td>
+                            <span id="url_{{ row.i }}" style="display: none;"></span>
+                            <a id="name_{{ row.i }}" href="{{ row.url_file }}" target="_blank">{{ row.file }}</a>
+                        </td>
+                        <td>
+                            <div id="{{ row.i }}">
+                                <i class="fa fa-spinner fa-spin"></i> Checking
+                            </div>
+                        </td>
+                        <td>
+                            <div id="error_{{ row.i }}" style="display: none;">
+                                <strong><i class='fa fa-exclamation-triangle'></i> Error! </strong>
+                            </div>
+                            <div id="success_{{ row.i }}" style="display: none;">
+                                <i class="fa fa-check"></i> Success
+                            </div>
+                            <div id="new_{{ row.i }}" style="display: none;">
+                            <a href="{{ row.url_file_new }}" target="_blank"><i class="fa fa-thumbs-up"></i> New file</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+        <div class="card-footer">
+
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/up2.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/info.js') }}"></script>
+    {% if autostart %}
+    <script>
+        $(document).ready(function() {
+            async function start() {
+                // upload files
+                await do_files();
+                await up_files();
+            }
+
+            start();
+        });
+    </script>
+    {% endif %}
+{% endblock %}

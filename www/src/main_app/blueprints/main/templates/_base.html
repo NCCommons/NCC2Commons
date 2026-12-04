@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<HTML lang=en dir=ltr data-bs-theme="light" xmlns="http://www.w3.org/1999/xhtml">
+{# Port of ncc_to_c/header.php.  The username comes from the verified OAuth
+   identify() payload in the server-side session and is autoescaped (fixes
+   S6 — the PHP app echoed a forgeable cookie value unescaped). #}
+<span id='myusername' style='display:none'>{{ username }}</span>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#eeeeee" media="(prefers-color-scheme: dark)" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>NCCommons to Commons</title>
+
+    {% set hoste = cdn_base() %}
+    <link href='{{ hoste }}/ajax/libs/font-awesome/6.5.2/css/all.min.css' rel='stylesheet' type='text/css'>
+    <link href='{{ hoste }}/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css' rel='stylesheet' type='text/css'>
+    <link href='{{ hoste }}/ajax/libs/datatables.net-bs5/1.13.1/dataTables.bootstrap5.css' rel='stylesheet' type='text/css'>
+    <link href='{{ hoste }}/ajax/libs/jqueryui/1.13.2/themes/base/jquery-ui.min.css' rel='stylesheet' type='text/css'>
+
+    <script src='{{ hoste }}/ajax/libs/jquery/3.7.1/jquery.min.js'></script>
+    <script src='{{ hoste }}/ajax/libs/popper.js/2.11.8/umd/popper.min.js'></script>
+    <script src='{{ hoste }}/ajax/libs/bootstrap/5.3.3/js/bootstrap.min.js'></script>
+    <script src='{{ hoste }}/ajax/libs/datatables.net/2.1.1/jquery.dataTables.min.js'></script>
+    <script src='{{ hoste }}/ajax/libs/datatables.net-bs5/1.13.1/dataTables.bootstrap5.min.js'></script>
+    <script src='{{ hoste }}/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js'></script>
+
+    <script src="{{ url_for('static', filename='js/ncc.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/auto_comp.js') }}"></script>
+    <style>
+        a {
+            text-decoration: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    {% include '_theme.html' %}
+    {% include '_navbar.html' %}
+
+    <script>
+        var lo = $('#myusername').text();
+        if (lo != '') {
+            $('#loginli').hide();
+            $('#username_li').show();
+            $('#logout_btn').show();
+        } else {
+            $('#loginli').show();
+            $('#username_li').hide();
+            $('#logout_btn').hide();
+        };
+        // });
+    </script>
+    <main id="body">
+        <div id="maindiv" class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

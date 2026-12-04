@@ -7,3 +7,4 @@ target_domain = 'commons.wikimedia.org'
 source_site = 'nccommons.org'
 tool_folder = "ncc_to_c"
 gUserAgent = 'MediaWikiOAuthClient/1.0'
+session_key = '...'

@@ -1,0 +1,57 @@
+{% extends "_base.html" %}
+{# Port of ncc_to_c/index.php (F2).  The title value is autoescaped (parity
+   with htmlentities at index.php:24); the "get files" button keeps the PHP
+   quirk of being a submit input (Q7 — reproduce first, fix post-migration). #}
+{% block content %}
+    <div class="card">
+        <div class="card-header aligncenter" style="font-weight:bold;">
+            <h3>NCC2Commons</h3>
+            {% if not username %}
+            You are not authenticated, Go to this URL to authorize this tool: <a href="{{ url_for('auth.login_alias', a='login') }}">Login</a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <form action='{{ url_for('main.up2_alias') }}' method='POST'>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                {% if test %}<input name="test" id="test" value="1" hidden>{% endif %}
+                <div class='row'>
+                    <div class='col-md-10'>
+                        <div class='input-group mb-3'>
+                            <div class='input-group-prepend'>
+                                <span class='input-group-text'>Title</span>
+                            </div>
+                            <input class='form-control' type='text' id='title' name='title' value="{{ title }}" />
+                        </div>
+                    </div>
+                    <div class='col-md-2'>
+                        <input class='btn btn-outline-primary' size='10' name='start' value='get files'
+                            onclick="javascript:get_files();" />
+                        <span id="load_files" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display:none;"></span>
+                    </div>
+                </div>
+                <div class='row'>
+                    <div class='col-md-12'>
+                        <div class='input-group mb-3'>
+                            <div class='input-group-prepend'>
+                                <span class='input-group-text' id="filescount">Files</span>
+                            </div>
+                            <textarea class='form-control' type='text' id='files' name='files' rows='10' required>{{ files }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class='input-group'>
+                    <input class='btn btn-outline-primary' type='submit' name='start' value='start' {% if not username and not is_localhost %}disabled{% endif %}/>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        $(document).ready(function() {
+            {% if title %}get_files();{% endif %}
+            initAutocomplete("#title");
+        });
+    </script>
+{% endblock %}
