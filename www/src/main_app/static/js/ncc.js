@@ -1,44 +1,53 @@
+/**
+ * @param {string} title
+ */
+async function getFilesApi(title) {
+    // Use URLSearchParams instead of jQuery.param to reduce jQuery dependency
+    const params = new URLSearchParams({ title });
+    const url = `${window.location.origin}/ncc_to_c/apis/get_text.php?${params.toString()}`;
 
+    try {
+        const response = await fetch(url);
 
-async function get_files_api(title) {
-    var url = window.location.origin + '/ncc_to_c/apis/get_text.php?' + jQuery.param({ "title": title })
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
 
-    const response = await fetch(url);
+        const data = await response.text();
 
-    const data = await response.text();
+        // Use a non-greedy match (.*?) with case-insensitive flag (i) to avoid over-matching across multiple lines/files
+        const matches = data.match(/File:.*?\.(?:jpg|jpeg|png|gif)/gi);
+        const files = matches ?? [];
 
-    const matches = data.match(/File:(.*)\.(jpg|png|gif|jpeg)/g);
+        console.log(`Found ${files.length} files`);
+        $("#filescount").text(`Files: (${files.length})`);
 
-    var files = [];
-
-    if (matches) {
-        matches.forEach(match => {
-            files.push(match);
-            // console.log(match);
-        });
+        return files;
+    } catch (error) {
+        console.error("Failed to fetch files:", error);
+        $("#filescount").text("Files: (Error)");
+        return [];
     }
-
-    // log lenth of files
-    console.log("length" + files.length);
-    $("#filescount").text("Files: (" + files.length + ")");
-    return files;
 }
 
-function get_files() {
-    $("#load_files").show();
+async function getFiles() {
+    const $loader = $("#load_files");
+    const $filesTextarea = $("#files");
+    const title = String($("#title").val() ?? "").trim();
 
-    var title = $("#title").val();
-    (async () => {
-        const files = await get_files_api(title);
+    if (!title) {
+        $filesTextarea.val("");
+        $("#filescount").text("Files: (0)");
+        return;
+    }
 
-        // Join the files array into a string to set as the textarea value
-        var filesText = files.join('\n');
+    $loader.show();
 
-        // Set the textarea value
-        $("#files").val(filesText);
-
-        $("#load_files").hide();
-
-    })();
-
+    try {
+        const files = await getFilesApi(title);
+        $filesTextarea.val(files.join("\n"));
+    } finally {
+        // Always hide the loader whether the request succeeds or fails
+        $loader.hide();
+    }
 }

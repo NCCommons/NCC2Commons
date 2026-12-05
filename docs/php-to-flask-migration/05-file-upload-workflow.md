@@ -7,7 +7,7 @@ verified in source. Line numbers refer to the current working tree.
 
 ```mermaid
 flowchart TD
-    A[User enters page title on index.php] --> B[js/ncc.js get_files → apis/get_text.php]
+    A[User enters page title on index.php] --> B[js/ncc.js getFiles → apis/get_text.php]
     B --> C[Regex-extract File:*.jpg/png/gif/jpeg names into textarea]
     C --> D[User edits list, submits POST → up2.php]
     D --> E[up2.php: strip '|' chars, split lines, render table rows]

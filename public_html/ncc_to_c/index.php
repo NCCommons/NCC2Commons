@@ -52,7 +52,7 @@ echo <<<HTML
                     </div>
                     <div class='col-md-2'>
                         <input class='btn btn-outline-primary' size='10' name='start' value='get files'
-                            onclick="javascript:get_files();" />
+                            onclick="javascript:getFiles();" />
                         <span id="load_files" class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="display:none;"></span>
                     </div>
                 </div>
@@ -74,7 +74,7 @@ echo <<<HTML
     </div>
 
 HTML;
-$sts = ($title != '') ? 'get_files();' : '';
+$sts = ($title != '') ? 'getFiles();' : '';
 
 echo <<<HTML
     <script>

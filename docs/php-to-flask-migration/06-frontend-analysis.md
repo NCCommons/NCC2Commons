@@ -4,7 +4,7 @@
 
 | Page | File | Content | Notes |
 |---|---|---|---|
-| Main form | `ncc_to_c/index.php` | Card with: Title input (+autocomplete), **get files** button with spinner, Files textarea (10 rows), `start` submit | Submit button `disabled` when not logged in (server-rendered, `index.php:28-29`); a hidden `test` input is added when `?test` present; on localhost a demo Radiopaedia title is prefilled (`index.php:19-21`); if `title` was in the query string, `get_files()` auto-runs on load (`index.php:77-82`) |
+| Main form | `ncc_to_c/index.php` | Card with: Title input (+autocomplete), **get files** button with spinner, Files textarea (10 rows), `start` submit | Submit button `disabled` when not logged in (server-rendered, `index.php:28-29`); a hidden `test` input is added when `?test` present; on localhost a demo Radiopaedia title is prefilled (`index.php:19-21`); if `title` was in the query string, `getFiles()` auto-runs on load (`index.php:77-82`) |
 | Import progress | `ncc_to_c/up2.php` | Card with title link to nccommons, 4-column table (#, File, Status, Result), one row per file | Auto-start script (`do_files(); up_files();`) only when logged in or localhost (`up2.php:109-121`) |
 | Legacy progress | `ncc_to_c/up.php` | Simpler variant of the above | Not linked; loads `up2.js` but has no auto-start — dead |
 | OAuth pages | `auth/login.php` (redirect + link text), `auth/callback.php` (plaintext links + identity echo), `auth/logout.php` (pure redirect) | Minimal HTML | Callback page briefly flashes ciphertext because `add_to_cookie()` echoes (helps.php:17) |
@@ -42,12 +42,12 @@ anywhere in the repo. **[V]** Candidate for removal (or a future results-table e
 
 | File | Functions | Endpoints it calls | Behavior |
 |---|---|---|---|
-| `js/ncc.js` (44 ln) | `get_files_api(title)`, `get_files()` | `GET /ncc_to_c/apis/get_text.php?title=…` (fetch, response as **text**) | Regex `File:(.*)\.(jpg\|png\|gif\|jpeg)` over raw wikitext; fills `#files` textarea; updates `#filescount`; toggles `#load_files` spinner |
+| `js/ncc.js` (44 ln) | `getFilesApi(title)`, `getFiles()` | `GET /ncc_to_c/apis/get_text.php?title=…` (fetch, response as **text**) | Regex `File:(.*)\.(jpg\|png\|gif\|jpeg)` over raw wikitext; fills `#files` textarea; updates `#filescount`; toggles `#load_files` spinner |
 | `js/auto_comp.js` (34 ln) | `initAutocomplete(selector)` | `https://nccommons.org/w/api.php` **JSONP** `list=allpages&apfrom=term` | jQuery-UI autocomplete; sends `Api-User-Agent` header (ineffective for JSONP) |
 | `js/info.js` (77 ln) | `do_files()`, `find_info(id)`, `check_image_exist(name,site,cb)`, `idElement_err` | `GET /ncc_to_c/apis/get_img_info.php?title=…` (jQuery AJAX, JSON) | Per row: `data.query.pages[0]` — if `missing` → red "File not exists in nccommons"; else stores `imageinfo[0].url` and marks `#url_<i>` with `name=toup url=… idt=<i>`. Sequential (`await` in for-loop) |
 | `js/up2.js` (199 ln) | `up_files()`, `start_up(file,img_url,id)`, `upload_api(...)`, `upload_Success(...)`, `idElement_err`, **`save_it()` (dead)** | `GET auth.php?a=upload&by=file&filename=…&comment=comment&url=…` (relative to `/ncc_to_c/`; jQuery AJAX JSON, custom `Api-User-Agent` header) | Uploads every `toup` element **sequentially**; renders Success (green + link `https://nccommons.org/wiki/<file>` — note: the "New file" link in `upload_Success` points at **nccommons**, while the separate `#new_<i>` link from up2.php points at Commons) / errors / warnings. `save_it()` posts FormData to nonexistent `save.php` with 3-retry logic and links `/mass/files/` — dead code from another tool |
 
-Also: inline scripts in `index.php` (init autocomplete + conditional `get_files()`), `up2.php`
+Also: inline scripts in `index.php` (init autocomplete + conditional `getFiles()`), `up2.php`
 (`start()` orchestrator), `header.php` (nav toggling).
 
 ## 6.5 Forms & submission behavior
@@ -55,8 +55,8 @@ Also: inline scripts in `index.php` (init autocomplete + conditional `get_files(
 - `index.php` form: `action='up2.php' method='POST'`, fields `title` (text), `files` (textarea,
   `required`), optional hidden `test`, submit `name='start' value='start'` (server ignores
   `start`). The **get files** button is `type` default inside the form with
-  `onclick="javascript:get_files();"` — clicking it also submits the form unless the JS event is
-  cancelled; in practice `get_files()` runs and the page posts (observed behavior is a full page
+  `onclick="javascript:getFiles();"` — clicking it also submits the form unless the JS event is
+  cancelled; in practice `getFiles()` runs and the page posts (observed behavior is a full page
   reload to `up2.php` with whatever files were in the textarea). **[V — quirky; preserve or fix
   consciously, see Open Question Q7]**
 - `up2.php` mutates the received list minimally: strips `|` characters (`up2.php:18`), splits on

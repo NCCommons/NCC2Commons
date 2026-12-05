@@ -16,7 +16,7 @@ exact DOM-contract parity.
      toggle inline script (with `{{ username }}` autoescaped — fixes S6).
    - `index.html`: form (action `up2`, method POST), title input with preserved `?title` value
      (autoescaped — parity with `htmlentities`), hidden `test` input when present, files textarea,
-     disabled-submit login gate, spinner, init scripts (`get_files()` conditional + autocomplete).
+     disabled-submit login gate, spinner, init scripts (`getFiles()` conditional + autocomplete).
    - `up2.html`: title card (escaped — fixes S5), row loop with ids `file_i/url_i/name_i/i/
      error_i/success_i/new_i`, `|`-stripping of files server-side (parity with up2.php:18),
      conditional auto-start script when logged in.
